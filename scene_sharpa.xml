@@ -10,7 +10,7 @@
     <default class="left_main">
       <default class="left_ur5e">
         <material shininess="0.25" />
-        <joint range="-6.28319 6.28319" armature="0.1" axis="0 1 0" />
+        <joint range="-6.28319 6.28319" armature="1.915" axis="0 1 0" />
         <site size="0.001 0.005 0.005" group="4" rgba="0.5 0.5 0.5 0.3" />
         <general ctrlrange="-6.2831 6.2831" forcerange="-150 150" biastype="affine" gainprm="2000" biasprm="0 -2000 -400" />
         <default class="left_size3">
@@ -20,6 +20,7 @@
           </default>
         </default>
         <default class="left_size1">
+          <joint armature="0.212" />
           <general forcerange="-28 28" gainprm="500" biasprm="0 -500 -100" />
         </default>
         <default class="left_visual">
@@ -69,7 +70,7 @@
     <default class="right_main">
       <default class="right_ur5e">
         <material shininess="0.25" />
-        <joint range="-6.28319 6.28319" armature="0.1" axis="0 1 0" />
+        <joint range="-6.28319 6.28319" armature="1.915" axis="0 1 0" />
         <site size="0.001 0.005 0.005" group="4" rgba="0.5 0.5 0.5 0.3" />
         <general ctrlrange="-6.2831 6.2831" forcerange="-150 150" biastype="affine" gainprm="2000" biasprm="0 -2000 -400" />
         <default class="right_size3">
@@ -79,6 +80,7 @@
           </default>
         </default>
         <default class="right_size1">
+          <joint armature="0.212" />
           <general forcerange="-28 28" gainprm="500" biasprm="0 -500 -100" />
         </default>
         <default class="right_visual">
@@ -321,15 +323,15 @@
         <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_black" mesh="left_base_0" />
         <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_jointgray" mesh="left_base_1" />
         <body name="left_shoulder_link" pos="0 0 0.163">
-          <inertial pos="0 0 0" mass="3.7" diaginertia="0.0102675 0.0102675 0.00666" />
-          <joint name="left_shoulder_pan_joint" class="left_size3" axis="0 0 1" />
+          <inertial pos="0 0.00193 -0.02611" quat="0.73527 0.287588 -0.218944 0.573354" mass="3.761" diaginertia="0.00703079 0.0070003 0.00602478" />
+          <joint name="left_shoulder_pan_joint" class="left_size3" damping="13.9" frictionloss="8.58" axis="0 0 1" />
           <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_urblue" mesh="left_shoulder_0" />
           <geom class="left_visual" quat="1 0 0 0" material="left_black" mesh="left_shoulder_1" />
           <geom class="left_visual" quat="1 0 0 0" material="left_jointgray" mesh="left_shoulder_2" />
           <geom class="left_collision" size="0.06 0.06" pos="0 0 -0.04" />
           <body name="left_upper_arm_link" pos="0 0.138 0" quat="0.70710678118654746 0 0.70710678118654746 0">
-            <inertial pos="0 0 0.2125" mass="8.393" diaginertia="0.133886 0.133886 0.0151074" />
-            <joint name="left_shoulder_lift_joint" class="left_size3" axis="0 1 0" />
+            <inertial pos="0.0005 -0.02464 0.2125" quat="1 -8.81365e-06 8.46924e-05 0.000642729" mass="8.058" diaginertia="0.333881 0.332472 0.0150588" />
+            <joint name="left_shoulder_lift_joint" class="left_size3" damping="8.9" frictionloss="12.94" axis="0 1 0" />
             <geom class="left_visual" material="left_linkgray" mesh="left_upperarm_0" />
             <geom class="left_visual" material="left_black" mesh="left_upperarm_1" />
             <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_jointgray" mesh="left_upperarm_2" />
@@ -337,8 +339,8 @@
             <geom class="left_collision" size="0.06 0.06" pos="0 -0.04 0" quat="0.707107 0.707107 0 0" />
             <geom class="left_collision" size="0.05 0.2" pos="0 0 0.2" />
             <body name="left_forearm_link" pos="0 -0.131 0.425">
-              <inertial pos="0 0 0.196" mass="2.275" diaginertia="0.0311796 0.0311796 0.004095" />
-              <joint name="left_elbow_joint" class="left_size3_limited" axis="0 1 0" />
+              <inertial pos="0.0005 0.0195 0.2422" quat="0.999884 -0.00920819 0.000202091 0.0121281" mass="2.846" diaginertia="0.0787927 0.0785102 0.00397103" />
+              <joint name="left_elbow_joint" class="left_size3_limited" damping="8.92" frictionloss="9.56" axis="0 1 0" />
               <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_urblue" mesh="left_forearm_0" />
               <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_linkgray" mesh="left_forearm_1" />
               <geom class="left_visual" material="left_black" mesh="left_forearm_2" />
@@ -346,23 +348,23 @@
               <geom class="left_collision" size="0.055 0.06" pos="0 0.08 0" quat="0.707107 0.707107 0 0" />
               <geom class="left_collision" size="0.038 0.19" pos="0 0 0.2" />
               <body name="left_wrist_1_link" pos="0 0 0.392" quat="0.70710678118654746 0 0.70710678118654746 0">
-                <inertial pos="0 0.127 0" mass="1.219" diaginertia="0.0025599 0.0025599 0.0021942" />
-                <joint name="left_wrist_1_joint" class="left_size1" axis="0 1 0" />
+                <inertial pos="-0.0002 0.1245 0.01684" quat="0.960609 0.277707 0.00515029 -0.00913581" mass="1.37" diaginertia="0.00165502 0.00142363 0.00119868" />
+                <joint name="left_wrist_1_joint" class="left_size1" damping="1.26" frictionloss="2.24" axis="0 1 0" />
                 <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_black" mesh="left_wrist1_0" />
                 <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_urblue" mesh="left_wrist1_1" />
                 <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_jointgray" mesh="left_wrist1_2" />
                 <geom class="left_collision" size="0.04 0.07" pos="0 0.05 0" quat="0.707107 0.707107 0 0" />
                 <body name="left_wrist_2_link" pos="0 0.127 0">
-                  <inertial pos="0 0 0.1" mass="1.219" diaginertia="0.0025599 0.0025599 0.0021942" />
-                  <joint name="left_wrist_2_joint" class="left_size1" axis="0 0 1" />
+                  <inertial pos="-0.0002 0.01564 0.0984" quat="0.759847 0.649632 -0.0119443 0.0216264" mass="1.3" diaginertia="0.00135637 0.00128607 0.00095814" />
+                  <joint name="left_wrist_2_joint" class="left_size1" damping="1.59" frictionloss="2.08" axis="0 0 1" />
                   <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_black" mesh="left_wrist2_0" />
                   <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_urblue" mesh="left_wrist2_1" />
                   <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_jointgray" mesh="left_wrist2_2" />
                   <geom class="left_collision" size="0.04 0.06" pos="0 0 0.04" />
                   <geom class="left_collision" size="0.04 0.04" pos="0 0.02 0.1" quat="0.707107 0.707107 0 0" />
                   <body name="left_wrist_3_link" pos="0 0 0.1">
-                    <inertial pos="0 0.0771683 0" quat="0.707107 0 0 0.707107" mass="0.1889" diaginertia="0.000132134 9.90863e-05 9.90863e-05" />
-                    <joint name="left_wrist_3_joint" class="left_size1" axis="0 1 0" />
+                    <inertial pos="-0.0002 0.097741 0.0002" quat="0.502794 0.495973 0.490358 0.510644" mass="0.365" diaginertia="0.000257573 0.000189069 0.000186938" />
+                    <joint name="left_wrist_3_joint" class="left_size1" damping="1.39" frictionloss="2.13" axis="0 1 0" />
                     <geom class="left_visual" quat="1 0 0 0" material="left_linkgray" mesh="left_wrist3" />
                     <geom class="left_eef_collision" size="0.04 0.02" pos="0 0.08 0" quat="0.707107 0.707107 0 0" />
                     <site name="left_attachment_site" pos="0 0.1 0" quat="-0.707107 0.707107 0 0" />
@@ -563,15 +565,15 @@
         <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_black" mesh="right_base_0" />
         <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_jointgray" mesh="right_base_1" />
         <body name="right_shoulder_link" pos="0 0 0.163">
-          <inertial pos="0 0 0" mass="3.7" diaginertia="0.0102675 0.0102675 0.00666" />
-          <joint name="right_shoulder_pan_joint" class="right_size3" axis="0 0 1" />
+          <inertial pos="0 0.00193 -0.02611" quat="0.73527 0.287588 -0.218944 0.573354" mass="3.761" diaginertia="0.00703079 0.0070003 0.00602478" />
+          <joint name="right_shoulder_pan_joint" class="right_size3" damping="13.9" frictionloss="8.58" axis="0 0 1" />
           <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_urblue" mesh="right_shoulder_0" />
           <geom class="right_visual" quat="1 0 0 0" material="right_black" mesh="right_shoulder_1" />
           <geom class="right_visual" quat="1 0 0 0" material="right_jointgray" mesh="right_shoulder_2" />
           <geom class="right_collision" size="0.06 0.06" pos="0 0 -0.04" />
           <body name="right_upper_arm_link" pos="0 0.138 0" quat="0.70710678118654746 0 0.70710678118654746 0">
-            <inertial pos="0 0 0.2125" mass="8.393" diaginertia="0.133886 0.133886 0.0151074" />
-            <joint name="right_shoulder_lift_joint" class="right_size3" axis="0 1 0" />
+            <inertial pos="0.0005 -0.02464 0.2125" quat="1 -8.81365e-06 8.46924e-05 0.000642729" mass="8.058" diaginertia="0.333881 0.332472 0.0150588" />
+            <joint name="right_shoulder_lift_joint" class="right_size3" damping="8.9" frictionloss="12.94" axis="0 1 0" />
             <geom class="right_visual" material="right_linkgray" mesh="right_upperarm_0" />
             <geom class="right_visual" material="right_black" mesh="right_upperarm_1" />
             <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_jointgray" mesh="right_upperarm_2" />
@@ -579,8 +581,8 @@
             <geom class="right_collision" size="0.06 0.06" pos="0 -0.04 0" quat="0.707107 0.707107 0 0" />
             <geom class="right_collision" size="0.05 0.2" pos="0 0 0.2" />
             <body name="right_forearm_link" pos="0 -0.131 0.425">
-              <inertial pos="0 0 0.196" mass="2.275" diaginertia="0.0311796 0.0311796 0.004095" />
-              <joint name="right_elbow_joint" class="right_size3_limited" axis="0 1 0" />
+              <inertial pos="0.0005 0.0195 0.2422" quat="0.999884 -0.00920819 0.000202091 0.0121281" mass="2.846" diaginertia="0.0787927 0.0785102 0.00397103" />
+              <joint name="right_elbow_joint" class="right_size3_limited" damping="8.92" frictionloss="9.56" axis="0 1 0" />
               <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_urblue" mesh="right_forearm_0" />
               <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_linkgray" mesh="right_forearm_1" />
               <geom class="right_visual" material="right_black" mesh="right_forearm_2" />
@@ -588,23 +590,23 @@
               <geom class="right_collision" size="0.055 0.06" pos="0 0.08 0" quat="0.707107 0.707107 0 0" />
               <geom class="right_collision" size="0.038 0.19" pos="0 0 0.2" />
               <body name="right_wrist_1_link" pos="0 0 0.392" quat="0.70710678118654746 0 0.70710678118654746 0">
-                <inertial pos="0 0.127 0" mass="1.219" diaginertia="0.0025599 0.0025599 0.0021942" />
-                <joint name="right_wrist_1_joint" class="right_size1" axis="0 1 0" />
+                <inertial pos="-0.0002 0.1245 0.01684" quat="0.960609 0.277707 0.00515029 -0.00913581" mass="1.37" diaginertia="0.00165502 0.00142363 0.00119868" />
+                <joint name="right_wrist_1_joint" class="right_size1" damping="1.26" frictionloss="2.24" axis="0 1 0" />
                 <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_black" mesh="right_wrist1_0" />
                 <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_urblue" mesh="right_wrist1_1" />
                 <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_jointgray" mesh="right_wrist1_2" />
                 <geom class="right_collision" size="0.04 0.07" pos="0 0.05 0" quat="0.707107 0.707107 0 0" />
                 <body name="right_wrist_2_link" pos="0 0.127 0">
-                  <inertial pos="0 0 0.1" mass="1.219" diaginertia="0.0025599 0.0025599 0.0021942" />
-                  <joint name="right_wrist_2_joint" class="right_size1" axis="0 0 1" />
+                  <inertial pos="-0.0002 0.01564 0.0984" quat="0.759847 0.649632 -0.0119443 0.0216264" mass="1.3" diaginertia="0.00135637 0.00128607 0.00095814" />
+                  <joint name="right_wrist_2_joint" class="right_size1" damping="1.59" frictionloss="2.08" axis="0 0 1" />
                   <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_black" mesh="right_wrist2_0" />
                   <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_urblue" mesh="right_wrist2_1" />
                   <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_jointgray" mesh="right_wrist2_2" />
                   <geom class="right_collision" size="0.04 0.06" pos="0 0 0.04" />
                   <geom class="right_collision" size="0.04 0.04" pos="0 0.02 0.1" quat="0.707107 0.707107 0 0" />
                   <body name="right_wrist_3_link" pos="0 0 0.1">
-                    <inertial pos="0 0.0771683 0" quat="0.707107 0 0 0.707107" mass="0.1889" diaginertia="0.000132134 9.90863e-05 9.90863e-05" />
-                    <joint name="right_wrist_3_joint" class="right_size1" axis="0 1 0" />
+                    <inertial pos="-0.0002 0.097741 0.0002" quat="0.502794 0.495973 0.490358 0.510644" mass="0.365" diaginertia="0.000257573 0.000189069 0.000186938" />
+                    <joint name="right_wrist_3_joint" class="right_size1" damping="1.39" frictionloss="2.13" axis="0 1 0" />
                     <geom class="right_visual" quat="1 0 0 0" material="right_linkgray" mesh="right_wrist3" />
                     <geom class="right_eef_collision" size="0.04 0.02" pos="0 0.08 0" quat="0.707107 0.707107 0 0" />
                     <site name="right_attachment_site" pos="0 0.1 0" quat="-0.707107 0.707107 0 0" />

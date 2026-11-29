@@ -6,7 +6,12 @@
   <default>
     <default class="ur5e">
       <material specular="0.5" shininess="0.25"/>
-      <joint axis="0 1 0" range="-6.28319 6.28319" armature="0.1"/>
+      <!-- Drive parameters w.r.t. the gearbox output, from Gnad et al., IEEE Access 2026,
+           "A Complete Set of Physically Consistent Dynamics Parameters for the UR5e and UR10e",
+           Table 3 (UR5e-mean). armature = lumped rotor inertia x 101^2 (UR config value);
+           damping = viscous p_v, frictionloss = Coulomb p_C (set per joint below; friction
+           varies ~50% between units, so treat these as a starting point for system ID). -->
+      <joint axis="0 1 0" range="-6.28319 6.28319" armature="1.915"/>
       <general gaintype="fixed" biastype="affine" ctrlrange="-6.2831 6.2831" gainprm="2000" biasprm="0 -2000 -400"
         forcerange="-150 150"/>
       <default class="size3">
@@ -16,6 +21,7 @@
         </default>
       </default>
       <default class="size1">
+        <joint armature="0.212"/>
         <general gainprm="500" biasprm="0 -500 -100" forcerange="-28 28"/>
       </default>
       <default class="visual">
@@ -66,15 +72,17 @@
       <geom mesh="base_0" material="black" class="visual"/>
       <geom mesh="base_1" material="jointgray" class="visual"/>
       <body name="shoulder_link" pos="0 0 0.163">
-        <inertial mass="3.7" pos="0 0 0" diaginertia="0.0102675 0.0102675 0.00666"/>
-        <joint name="shoulder_pan_joint" class="size3" axis="0 0 1"/>
+        <!-- Link inertials: UniversalRobots/Universal_Robots_ROS2_Description config/ur5e
+             (identical to config/ur7e) physical_parameters.yaml, transformed into these body frames. -->
+        <inertial mass="3.761" pos="0 0.00193 -0.02611" fullinertia="0.0070021 0.00657286 0.00648091 1.053e-05 -7.3e-07 0.00049994"/>
+        <joint name="shoulder_pan_joint" class="size3" axis="0 0 1" damping="13.9" frictionloss="8.58"/>
         <geom mesh="shoulder_0" material="urblue" class="visual"/>
         <geom mesh="shoulder_1" material="black" class="visual"/>
         <geom mesh="shoulder_2" material="jointgray" class="visual"/>
         <geom class="collision" size="0.06 0.06" pos="0 0 -0.04"/>
         <body name="upper_arm_link" pos="0 0.138 0" quat="1 0 1 0">
-          <inertial mass="8.393" pos="0 0 0.2125" diaginertia="0.133886 0.133886 0.0151074"/>
-          <joint name="shoulder_lift_joint" class="size3"/>
+          <inertial mass="8.058" pos="0.0005 -0.02464 0.2125" fullinertia="0.33388086 0.33247207 0.01505885 1.81e-06 -5.4e-05 -5.63e-06"/>
+          <joint name="shoulder_lift_joint" class="size3" damping="8.9" frictionloss="12.94"/>
           <geom mesh="upperarm_0" material="linkgray" class="visual"/>
           <geom mesh="upperarm_1" material="black" class="visual"/>
           <geom mesh="upperarm_2" material="jointgray" class="visual"/>
@@ -82,8 +90,8 @@
           <geom class="collision" pos="0 -0.04 0" quat="1 1 0 0" size="0.06 0.06"/>
           <geom class="collision" size="0.05 0.2" pos="0 0 0.2"/>
           <body name="forearm_link" pos="0 -0.131 0.425">
-            <inertial mass="2.275" pos="0 0 0.196" diaginertia="0.0311796 0.0311796 0.004095"/>
-            <joint name="elbow_joint" class="size3_limited"/>
+            <inertial mass="2.846" pos="0.0005 0.0195 0.2422" fullinertia="0.07879254 0.0784851 0.00399632 6.6e-06 -1.365e-05 -0.00137272"/>
+            <joint name="elbow_joint" class="size3_limited" damping="8.92" frictionloss="9.56"/>
             <geom mesh="forearm_0" material="urblue" class="visual"/>
             <geom mesh="forearm_1" material="linkgray" class="visual"/>
             <geom mesh="forearm_2" material="black" class="visual"/>
@@ -91,24 +99,23 @@
             <geom class="collision" pos="0 0.08 0" quat="1 1 0 0" size="0.055 0.06"/>
             <geom class="collision" size="0.038 0.19" pos="0 0 0.2"/>
             <body name="wrist_1_link" pos="0 0 0.392" quat="1 0 1 0">
-              <inertial mass="1.219" pos="0 0.127 0" diaginertia="0.0025599 0.0025599 0.0021942"/>
-              <joint name="wrist_1_joint" class="size1"/>
+              <inertial mass="1.37" pos="-0.0002 0.1245 0.01684" fullinertia="0.00165491 0.00135962 0.00126279 -2.82e-06 -4.38e-06 0.00010157"/>
+              <joint name="wrist_1_joint" class="size1" damping="1.26" frictionloss="2.24"/>
               <geom mesh="wrist1_0" material="black" class="visual"/>
               <geom mesh="wrist1_1" material="urblue" class="visual"/>
               <geom mesh="wrist1_2" material="jointgray" class="visual"/>
               <geom class="collision" pos="0 0.05 0" quat="1 1 0 0" size="0.04 0.07"/>
               <body name="wrist_2_link" pos="0 0.127 0">
-                <inertial mass="1.219" pos="0 0 0.1" diaginertia="0.0025599 0.0025599 0.0021942"/>
-                <joint name="wrist_2_joint" axis="0 0 1" class="size1"/>
+                <inertial mass="1.3" pos="-0.0002 0.01564 0.0984" fullinertia="0.00135617 0.00096614 0.00127827 4.44e-06 2.74e-06 5.048e-05"/>
+                <joint name="wrist_2_joint" axis="0 0 1" class="size1" damping="1.59" frictionloss="2.08"/>
                 <geom mesh="wrist2_0" material="black" class="visual"/>
                 <geom mesh="wrist2_1" material="urblue" class="visual"/>
                 <geom mesh="wrist2_2" material="jointgray" class="visual"/>
                 <geom class="collision" size="0.04 0.06" pos="0 0 0.04"/>
                 <geom class="collision" pos="0 0.02 0.1" quat="1 1 0 0" size="0.04 0.04"/>
                 <body name="wrist_3_link" pos="0 0 0.1">
-                  <inertial mass="0.1889" pos="0 0.0771683 0" quat="1 0 0 1"
-                    diaginertia="0.000132134 9.90863e-05 9.90863e-05"/>
-                  <joint name="wrist_3_joint" class="size1"/>
+                  <inertial mass="0.365" pos="-0.0002 0.097741 0.0002" fullinertia="0.00018694 0.00025756 0.00018908 -1.7e-07 -6e-08 9.2e-07"/>
+                  <joint name="wrist_3_joint" class="size1" damping="1.39" frictionloss="2.13"/>
                   <geom material="linkgray" mesh="wrist3" class="visual"/>
                   <geom class="eef_collision" pos="0 0.08 0" quat="1 1 0 0" size="0.04 0.02"/>
                   <site name="attachment_site" pos="0 0.1 0" quat="-1 1 0 0"/>

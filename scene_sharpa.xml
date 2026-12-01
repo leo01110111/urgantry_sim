@@ -4,7 +4,9 @@
   <statistic extent="1.5" />
   <visual>
     <global offwidth="1280" offheight="800" />
-    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6" />
+    <quality offsamples="8" />
+    <headlight ambient="0.16 0.16 0.16" diffuse="0.22 0.22 0.22" specular="0.05 0.05 0.05" />
+    <map shadowscale="0.5" />
   </visual>
   <default>
     <default class="left_main">
@@ -129,24 +131,31 @@
   <asset>
     <texture type="skybox" colorspace="auto" name="skybox" builtin="flat" rgb1="0.8 0.8 0.78" rgb2="0.8 0.8 0.78" width="512" height="3072" />
     <texture type="2d" colorspace="linear" name="carpet" file="urgantry_sim/universal_robots_ur5e/assets/carpet.png" />
-    <texture type="2d" colorspace="auto" name="board_plastic" builtin="flat" mark="random" rgb1="0 0 0" rgb2="0 0 0" markrgb="0.03 0.03 0.03" random="0.02" width="512" height="512" />
+    <texture type="2d" colorspace="auto" name="board_plastic" builtin="flat" mark="random" rgb1="0.035 0.035 0.038" rgb2="0.035 0.035 0.038" markrgb="0.08 0.08 0.085" random="0.04" width="512" height="512" />
     <texture type="2d" colorspace="auto" name="cardboard" builtin="flat" mark="random" rgb1="0.72 0.53 0.34" rgb2="0.72 0.53 0.34" markrgb="0.55 0.38 0.22" random="0.08" width="256" height="256" />
     <material name="grid" texture="carpet" texrepeat="10 10" texuniform="true" />
-    <material name="wallpaper" reflectance="0.05" rgba="0.96 0.96 0.94 1" />
-    <material name="board_plastic" texture="board_plastic" texrepeat="4 4" texuniform="true" specular="0.9" shininess="0.9" reflectance="0.2" />
+    <material name="wallpaper" specular="0.05" shininess="0.1" rgba="0.95 0.95 0.93 1" />
+    <material name="baseboard" specular="0.2" shininess="0.3" rgba="0.3 0.3 0.31 1" />
+    <material name="board_plastic" texture="board_plastic" texrepeat="4 4" texuniform="true" specular="0.45" shininess="0.55" reflectance="0.08" />
+    <material name="aluminum" specular="0.8" shininess="0.65" reflectance="0.05" rgba="0.62 0.64 0.66 1" />
+    <material name="anodized_blue" specular="0.55" shininess="0.7" reflectance="0.03" rgba="0.2 0.42 0.78 1" />
+    <material name="tslot" specular="0.2" shininess="0.3" rgba="0.06 0.13 0.27 1" />
+    <material name="powder_black" specular="0.25" shininess="0.35" rgba="0.12 0.13 0.15 1" />
+    <material name="block_plastic" specular="0.4" shininess="0.6" rgba="0.15 0.75 0.2 1" />
     <material name="cardboard" texture="cardboard" texrepeat="2 2" texuniform="true" specular="0.05" shininess="0.05" />
-    <material name="left_black" class="left_ur5e" rgba="0.033 0.033 0.033 1" />
-    <material name="left_jointgray" class="left_ur5e" rgba="0.278 0.278 0.278 1" />
-    <material name="left_linkgray" class="left_ur5e" rgba="0.82 0.82 0.82 1" />
-    <material name="left_urblue" class="left_ur5e" rgba="0.49 0.678 0.8 1" />
-    <material name="left_hand_silver" rgba="0.79 0.82 0.93 1" />
+    <material name="left_black" class="left_ur5e" specular="0.25" shininess="0.35" rgba="0.033 0.033 0.033 1" />
+    <material name="left_jointgray" class="left_ur5e" specular="0.35" shininess="0.45" rgba="0.278 0.278 0.278 1" />
+    <material name="left_linkgray" class="left_ur5e" specular="0.45" shininess="0.55" rgba="0.82 0.82 0.82 1" />
+    <material name="left_urblue" class="left_ur5e" shininess="0.65" rgba="0.49 0.678 0.8 1" />
+    <material name="left_hand_silver" specular="0.55" shininess="0.6" rgba="0.79 0.82 0.93 1" />
     <material name="left_hand_green" rgba="0.2 1 0.2 1" />
-    <material name="right_black" class="right_ur5e" rgba="0.033 0.033 0.033 1" />
-    <material name="right_jointgray" class="right_ur5e" rgba="0.278 0.278 0.278 1" />
-    <material name="right_linkgray" class="right_ur5e" rgba="0.82 0.82 0.82 1" />
-    <material name="right_urblue" class="right_ur5e" rgba="0.49 0.678 0.8 1" />
-    <material name="right_hand_silver" rgba="0.79 0.82 0.93 1" />
+    <material name="right_black" class="right_ur5e" specular="0.25" shininess="0.35" rgba="0.033 0.033 0.033 1" />
+    <material name="right_jointgray" class="right_ur5e" specular="0.35" shininess="0.45" rgba="0.278 0.278 0.278 1" />
+    <material name="right_linkgray" class="right_ur5e" specular="0.45" shininess="0.55" rgba="0.82 0.82 0.82 1" />
+    <material name="right_urblue" class="right_ur5e" shininess="0.65" rgba="0.49 0.678 0.8 1" />
+    <material name="right_hand_silver" specular="0.55" shininess="0.6" rgba="0.79 0.82 0.93 1" />
     <material name="right_hand_green" rgba="0.2 1 0.2 1" />
+    <material name="hand_shell" specular="0.35" />
     <mesh name="left_base_0" file="urgantry_sim/universal_robots_ur5e/assets/base_0.obj" />
     <mesh name="left_base_1" file="urgantry_sim/universal_robots_ur5e/assets/base_1.obj" />
     <mesh name="left_shoulder_0" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_0.obj" />
@@ -302,20 +311,34 @@
     <geom name="wall_pos_x" size="0.025 3 1.2" pos="3 0 1.2" type="box" material="wallpaper" />
     <geom name="wall_neg_y" size="3 0.025 1.2" pos="0 -3 1.2" type="box" material="wallpaper" />
     <geom name="wall_pos_y" size="3 0.025 1.2" pos="0 3 1.2" type="box" material="wallpaper" />
-    <geom name="alu_top" size="0.56 0.3825 0.02" pos="0 -0.09 0.74" type="box" rgba="0.62 0.64 0.66 1" />
-    <geom name="leg_-1_-1" size="0.02 0.02 0.36" pos="-0.51 -0.4225 0.36" type="box" rgba="0.12 0.13 0.15 1" />
-    <geom name="leg_-1_1" size="0.02 0.02 0.36" pos="-0.51 0.2425 0.36" type="box" rgba="0.12 0.13 0.15 1" />
-    <geom name="leg_1_-1" size="0.02 0.02 0.36" pos="0.51 -0.4225 0.36" type="box" rgba="0.12 0.13 0.15 1" />
-    <geom name="leg_1_1" size="0.02 0.02 0.36" pos="0.51 0.2425 0.36" type="box" rgba="0.12 0.13 0.15 1" />
+    <geom name="baseboard_neg_x" size="0.006 3 0.04" pos="-2.969 0 0.04" type="box" contype="0" conaffinity="0" material="baseboard" />
+    <geom name="baseboard_pos_x" size="0.006 3 0.04" pos="2.969 0 0.04" type="box" contype="0" conaffinity="0" material="baseboard" />
+    <geom name="baseboard_neg_y" size="3 0.006 0.04" pos="0 -2.969 0.04" type="box" contype="0" conaffinity="0" material="baseboard" />
+    <geom name="baseboard_pos_y" size="3 0.006 0.04" pos="0 2.969 0.04" type="box" contype="0" conaffinity="0" material="baseboard" />
+    <geom name="alu_top" size="0.56 0.3825 0.02" pos="0 -0.09 0.74" type="box" material="aluminum" />
+    <geom name="leg_-1_-1" size="0.02 0.02 0.36" pos="-0.51 -0.4225 0.36" type="box" material="powder_black" />
+    <geom name="leg_-1_1" size="0.02 0.02 0.36" pos="-0.51 0.2425 0.36" type="box" material="powder_black" />
+    <geom name="leg_1_-1" size="0.02 0.02 0.36" pos="0.51 -0.4225 0.36" type="box" material="powder_black" />
+    <geom name="leg_1_1" size="0.02 0.02 0.36" pos="0.51 0.2425 0.36" type="box" material="powder_black" />
     <geom name="board_neg_x" size="0.235 0.3825 0.0075" pos="-0.325 -0.09 0.7675" type="box" material="board_plastic" />
     <geom name="board_pos_x" size="0.235 0.3825 0.0075" pos="0.325 -0.09 0.7675" type="box" material="board_plastic" />
     <geom name="board_mid_back" size="0.09 0.2925 0.0075" pos="0 0 0.7675" type="box" material="board_plastic" />
-    <geom name="column_foot" size="0.09 0.09 0.003" pos="0 -0.3825 0.763" type="box" rgba="0.2 0.42 0.78 1" />
-    <geom name="column" size="0.045 0.045 0.3945" pos="0 -0.3825 1.1605" type="box" rgba="0.2 0.42 0.78 1" />
-    <geom name="gantry_head" size="0.24 0.1 0.015" pos="0 -0.3825 1.57" type="box" rgba="0.2 0.42 0.78 1" />
-    <light pos="0 0 4" diffuse="0.35 0.35 0.35" type="directional" />
+    <geom name="column_foot" size="0.09 0.09 0.003" pos="0 -0.3825 0.763" type="box" material="anodized_blue" />
+    <geom name="column" size="0.045 0.045 0.3945" pos="0 -0.3825 1.1605" type="box" material="anodized_blue" />
+    <geom name="column_slot_0_a" size="0.0006 0.004 0.3905" pos="0.0455 -0.405 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_0_b" size="0.0006 0.004 0.3905" pos="0.0455 -0.36 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_1_a" size="0.0006 0.004 0.3905" pos="-0.0455 -0.405 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_1_b" size="0.0006 0.004 0.3905" pos="-0.0455 -0.36 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_2_a" size="0.004 0.0006 0.3905" pos="-0.0225 -0.337 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_2_b" size="0.004 0.0006 0.3905" pos="0.0225 -0.337 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_3_a" size="0.004 0.0006 0.3905" pos="-0.0225 -0.428 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="column_slot_3_b" size="0.004 0.0006 0.3905" pos="0.0225 -0.428 1.1605" type="box" contype="0" conaffinity="0" material="tslot" />
+    <geom name="gantry_head" size="0.24 0.1 0.015" pos="0 -0.3825 1.57" type="box" material="anodized_blue" />
+    <light name="key" pos="1.1 1.6 2.25" dir="-0.451122 -0.656177 -0.604913" bulbradius="0.12" cutoff="70" exponent="1" ambient="0.06 0.06 0.06" diffuse="0.75 0.73 0.68" specular="0.35 0.35 0.33" />
+    <light name="fill" castshadow="false" pos="-1.6 1.4 1.9" dir="0.665189 -0.58204 -0.467711" ambient="0.06 0.06 0.06" diffuse="0.3 0.31 0.34" specular="0.05 0.05 0.05" type="directional" />
+    <light name="overhead" pos="0 0 2.35" ambient="0.1 0.1 0.1" diffuse="0.4 0.4 0.4" specular="0.1 0.1 0.1" type="directional" />
     <body name="left_robot_mount" pos="-0.16878 -0.3825 1.495" quat="5.6571305614385013e-17 0.92387953251128674 2.3432602026631493e-17 -0.38268343236508978">
-      <geom name="plate_left" size="0.075 0.075 0.003" pos="0 0 -0.003" type="box" contype="0" conaffinity="0" rgba="0.2 0.42 0.78 1" />
+      <geom name="plate_left" size="0.075 0.075 0.003" pos="0 0 -0.003" type="box" contype="0" conaffinity="0" material="anodized_blue" />
       <body name="left_base" childclass="left_ur5e" quat="0 0 0 -1">
         <inertial pos="0 0 0" mass="4" diaginertia="0.00443333 0.00443333 0.0072" />
         <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_black" mesh="left_base_0" />
@@ -557,7 +580,7 @@
       </body>
     </body>
     <body name="right_robot_mount" pos="0.16878 -0.3825 1.495" quat="5.6571305614385013e-17 0.92387953251128674 -2.3432602026631493e-17 0.38268343236508978">
-      <geom name="plate_right" size="0.075 0.075 0.003" pos="0 0 -0.003" type="box" contype="0" conaffinity="0" rgba="0.2 0.42 0.78 1" />
+      <geom name="plate_right" size="0.075 0.075 0.003" pos="0 0 -0.003" type="box" contype="0" conaffinity="0" material="anodized_blue" />
       <body name="right_base" childclass="right_ur5e" quat="0 0 0 -1">
         <inertial pos="0 0 0" mass="4" diaginertia="0.00443333 0.00443333 0.0072" />
         <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_black" mesh="right_base_0" />

@@ -318,6 +318,34 @@ quaternions at full precision (otherwise rounded to ~6 digits).
 
 ---
 
+## Rendering
+
+Two renderers, both headless on GPU (`export MUJOCO_GL=egl`):
+
+| | classic (default) | Filament (opt-in) |
+|---|---|---|
+| what | MuJoCo's OpenGL renderer (`mujoco.Renderer`, viewer) | MuJoCo's physically based renderer: image-based lighting, SSAO, soft shadows, tone mapping |
+| used by | the gym env's camera observations, `test_viz.py`, the viewer | `render_video.py --renderer filament` (demo videos only) |
+| cost, top1 at 224 / 1280x800 | 2.2 / 2.5 ms per frame incl. one sim step | 2.9 / 5.5 ms |
+| status | stable, deterministic | experimental upstream; API changed in MuJoCo 3.16 / 4.0 |
+
+The scene is lit for the classic renderer: a dim headlight plus a three-light rig
+(`key` spot with shadows, `fill`, `overhead` with shadows), 4096 px shadow maps
+fitted to the workspace, 8x MSAA offscreen, and specular materials on the arms,
+hands, extrusions and board. All of it is visual only: collision, mass and
+dynamics are bit-identical to the unlit scene. Changing it changes the policy's
+camera images, so retrain or re-check any vision policy trained before.
+
+```bash
+cd urgantry_sim
+uv run --extra viz python render_video.py --renderer filament --props --out demo.mp4
+uv run --extra viz python render_video.py --renderer classic --camera top1 --seconds 3
+```
+
+`render_video.py` targets the MuJoCo 3.14/3.15 Filament Python API and explains
+in its docstring why it opens a throwaway Studio window (it registers the
+`filament:` asset provider).
+
 ## Third-party assets
 
 - `urgantry_sim/universal_robots_ur5e/`: derived from the MuJoCo Menagerie UR5e

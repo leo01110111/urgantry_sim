@@ -346,6 +346,24 @@ uv run --extra viz python render_video.py --renderer classic --camera top1 --sec
 in its docstring why it opens a throwaway Studio window (it registers the
 `filament:` asset provider).
 
+### Browser viewer (Viser)
+
+`viser_viewer.py` serves the live sim to a browser with
+[Viser](https://viser.studio) (three.js) through
+[mjviser](https://pypi.org/project/mjviser/), the viewer mjlab uses. Physics
+runs in Python; open `http://localhost:8080`, or forward the port from a
+headless machine with `ssh -L 8080:localhost:8080 <host>`. The page has
+pause/step/reset, actuator sliders and an orbit camera.
+
+```bash
+uv sync --extra web
+cd urgantry_sim && uv run python viser_viewer.py --props
+```
+
+It is for interactive inspection, not image quality: textured primitives get
+their texture's mean colour, and the look is flatter than the tuned classic
+renderer. `mjviser` requires MuJoCo 4.x.
+
 ## Third-party assets
 
 - `urgantry_sim/universal_robots_ur5e/`: derived from the MuJoCo Menagerie UR5e

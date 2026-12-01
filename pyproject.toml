@@ -12,6 +12,9 @@ dependencies = [
 
 [project.optional-dependencies]
 viz = ["opencv-python"]
+# Browser viewer (viser_viewer.py). mjviser pulls MuJoCo 4.x, which drops the
+# 3.14/3.15 Filament API that render_video.py uses.
+web = ["mjviser"]
 
 [build-system]
 requires = ["setuptools>=68"]

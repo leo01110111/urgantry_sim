@@ -1,0 +1,25 @@
+{
+ "note": "in-sample: these segments were used by the fit",
+ "per_joint": {
+  "shoulder_pan": {
+   "nominal": 0.71,
+   "fitted": 0.064,
+   "real_tracking": 1.168
+  },
+  "shoulder_lift": {
+   "nominal": 1.147,
+   "fitted": 0.159,
+   "real_tracking": 1.625
+  },
+  "elbow": {
+   "nominal": 1.613,
+   "fitted": 0.181,
+   "real_tracking": 1.791
+  },
+  "wrist_1": {
+   "nominal": 0.939,
+   "fitted": 0.254,
+   "real_tracking": 1.067
+  }
+ }
+}

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gantry Safety Filter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering test report, clinical and exact; numbers first.
+   IDEA: a control-room panel: one dominant readout, strips of evidence beside it.
+   PICTURE: the slam sweep chart (finger force vs speed, three safety modes) plus the sim clips.
+   COLOUR and TYPE: steel panel, black ink, alarm red only for the limit; Inter Tight + Inter.
+   LAYOUT: finding + figures, main chart, then one band per scenario with clip and numbers. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef1f3,#16191c);--panel:light-dark(#d5dbe0,#22272c);--card:light-dark(#ffffff,#1d2125);
+ --ink:light-dark(#111417,#eef1f3);--ink2:light-dark(#4b5560,#a2adb7);--line:light-dark(#c3cad1,#333a41);
+ --alarm:light-dark(#d01f14,#ff5a4e);
+ --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(22px,2.8vw,30px)}h3{font-size:18px}
+p{max-width:70ch;margin:.4em 0 .9em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--panel)}
+.lede{font-size:18px;color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.fig-n{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fig-n b{display:block;font:700 clamp(26px,3.4vw,36px)/1.05 "Inter Tight",sans-serif;white-space:nowrap}
+.fig-n span{font-size:13.5px;color:var(--ink2)}
+.chartcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:240px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;background:#000}
+figcaption{padding:10px 12px;font-size:14px;color:var(--ink2)}
+figcaption b{color:var(--ink)}
+.alt{background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bad{color:var(--alarm);font-weight:600}
+.scroll{overflow-x:auto}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--panel);padding:1px 5px;border-radius:4px}
+.eq{font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);padding:10px 12px;border-radius:8px;overflow-x:auto;white-space:pre}
+ul{padding-left:1.2em}li{margin:.3em 0;max-width:75ch}
+.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:18px}.nav a{color:var(--ink2)}
+@media(max-width:860px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--ink2)}.stack td:empty{display:none}.fig{min-height:280px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+ <h1>Gantry safety filter: a tabletop grasp never trips it, and the contact bubbles keep a 1.5 m/s hand slam under the finger load limit</h1>
+ <p class="lede">Branch <code>safety-filter</code> of urgantry_sim. Both UR7e arms with Wuji hands, MuJoCo, 500 Hz. Two layers: a flange force trip that drops the arm into gravity compensation, and speed-limiting contact bubbles around the arms, hands, table and stand.</p>
+ <div class="figs">
+  <div class="fig-n"><b>22 N</b><span>trip threshold on |F<sub>ext</sub>| at the flange</span></div>
+  <div class="fig-n"><b>18.7 N</b><span>highest flange force in a two-hand cube grasp: no trip, both cubes lifted</span></div>
+  <div class="fig-n"><b>143 → 14 N</b><span>peak force on one finger in a 1 m/s slam, without safety and with bubbles</span></div>
+  <div class="fig-n"><b>29.4 N</b><span>Wuji rated single-finger load (3 kg hook), the limit used here</span></div>
+ </div>
+ <nav class="nav"><a href="#sweep">Slam sweep</a><a href="#slam">Slam clips</a><a href="#grasp">Grasp</a><a href="#press">Slow press</a><a href="#backdrive">Back-drive</a><a href="#arms">Arm to arm</a><a href="#how">How it works</a><a href="#tuning">Tuning</a><a href="#sensor">Sensor check</a><a href="#caveats">Caveats</a></nav>
+</div></section>
+
+<section class="band" id="sweep"><div class="wrap">
+ <h2>The force trip alone cannot save the fingers above about 0.2 m/s. With the bubbles, every slam stays under the limit</h2>
+ <p>The right hand, fingers pre-curled and pointing down, is driven straight at the table at a commanded speed. The command continues 6 cm past first contact, like an operator or policy that doesn't stop. The impact spike arrives before the filtered, delayed F/T reading can trip the arm, so a force trip on its own gives the same finger peak as no safety at all. The bubbles limit the closing speed near the table to 0.15 m/s, so contact lands at 0.12–0.21 m/s whatever was commanded.</p>
+ <div class="chartcard">
+  <div class="legend"><span><i style="background:var(--s1)"></i>No safety</span><span><i style="background:var(--s2)"></i>Force trip only</span><span><i style="background:var(--s3)"></i>Force trip + bubbles</span><span><i style="background:var(--alarm);height:0;border-top:2px dashed var(--alarm)"></i>Rated finger load 29.4 N</span></div>
+  <div class="fig" id="c-sweep"></div>
+  <p style="font-size:13.5px;color:var(--ink2);margin:8px 0 0">Peak contact force on the most loaded finger (sum over its links, every 2 ms step) against commanded hand speed. "No safety" and "force trip only" overlap almost exactly. Commands above about 1.1 m/s are capped by the follower's torque clip.</p>
+ </div>
+ <div class="scroll" style="margin-top:16px"><table class="stack" id="t-sweep"><thead><tr><th>Commanded</th><th>Impact speed, off / bubbles</th><th>Finger peak: off</th><th>force only</th><th>+ bubbles</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="slam"><div class="wrap">
+ <h2>Slam at 1 m/s, 4× slow motion</h2>
+ <p>Bubbles are drawn blue when idle, yellow when overlapping and red while slowing the arm. The arrow on the hand is the estimated external force, 1 cm per N, turning red above the 22 N trip.</p>
+ <div class="grid3">
+  <figure><img src="../../media/safety/slam_off_1.00.gif" alt="Hand driven into the table at 1 m/s with no safety" loading="lazy"><figcaption><b>No safety.</b> Impact at 0.82 m/s, 143 N on one finger.</figcaption></figure>
+  <figure><img src="../../media/safety/slam_force_1.00.gif" alt="Same slam with only the force trip" loading="lazy"><figcaption><b>Force trip only.</b> Trips, but after the impact spike: 143 N.</figcaption></figure>
+  <figure><img src="../../media/safety/slam_full_1.00.gif" alt="Same slam with force trip and bubbles" loading="lazy"><figcaption><b>Trip + bubbles.</b> Slowed to 0.12 m/s before contact: 13.7 N, no trip needed.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band" id="grasp"><div class="wrap">
+ <h2>Grasping a cube off the table stays below the trip</h2>
+ <div class="grid2">
+  <figure><img src="../../media/safety/grasp.gif" alt="Both hands pick up a cube from the table with the safety filter on" loading="lazy"><figcaption><b>Both hands, safety on.</b> Lifts: left 14.0 cm, right 9.2 cm. Neither arm trips.</figcaption></figure>
+  <div>
+   <div class="chartcard"><div class="legend"><span><i style="background:var(--s1)"></i>Left |F<sub>ext</sub>|</span><span><i style="background:var(--s2)"></i>Right |F<sub>ext</sub>|</span><span><i style="background:var(--ink);height:0;border-top:2px dashed var(--ink)"></i>Trip 22 N</span></div><div class="fig short" id="c-grasp"></div></div>
+   <p>The hand is rolled so the thumb and fingers pinch sideways, pitched 50–55° down, and closed while it pushes on the cube and brushes the board. Peaks are 14.3 N (left) and 18.7 N (right) at the flange; the most loaded finger sees 15–17 N. The grasp offsets came from a 384-point grid search: of the configurations that lift the cube, these push the least.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="press"><div class="wrap">
+ <h2>A slow press into the table trips at 22 N and the arm backs off</h2>
+ <div class="grid2">
+  <figure><img src="../../media/safety/press_off.gif" alt="Hand pressed slowly into the table without safety" loading="lazy"><figcaption><b>No safety.</b> The arm keeps pushing to 80 N; one finger reaches 41.7 N, over the limit.</figcaption></figure>
+  <figure><img src="../../media/safety/press_full.gif" alt="Hand pressed slowly into the table with the safety filter" loading="lazy"><figcaption><b>Safety on.</b> Trips at 22 N with 8.2 N on the worst finger, then relaxes to under 2 N within 0.5 s.</figcaption></figure>
+ </div>
+ <div class="chartcard" style="margin-top:16px"><div class="legend"><span><i style="background:var(--s1)"></i>No safety</span><span><i style="background:var(--s3)"></i>Safety on</span><span><i style="background:var(--ink);height:0;border-top:2px dashed var(--ink)"></i>Trip 22 N</span></div><div class="fig short" id="c-press"></div>
+ <p style="font-size:13.5px;color:var(--ink2);margin:8px 0 0">|F<sub>ext</sub>| at the right flange while the hand is driven down at 3 cm/s, to 15 cm past contact.</p></div>
+</div></section>
+
+<section class="band" id="backdrive"><div class="wrap">
+ <h2>After a trip, any push moves the arm</h2>
+ <div class="grid2">
+  <figure><img src="../../media/safety/backdrive.gif" alt="Tripped arm is shoved and moves away" loading="lazy"><figcaption><b>Back-drive.</b> Trips while pressing on the table (t = 0.6 s), then an 8 N + 8 N shove for 0.4 s moves the hand 16 cm. It stops on joint friction.</figcaption></figure>
+  <div><p>In gravity-comp mode the arm gets no PD torque, only gravity compensation. Stiction is the problem: the UR joints have 2–13 N·m of Coulomb friction, enough to lock in a 14 N preload against the table. So stiction compensation is steered by the measured push (<code>τ_ext = Jᵀ F_ext</code>) instead of by velocity. A light push then moves the arm, and viscous joint friction, left uncompensated, damps the motion.</p>
+  <p>The trip is latched until <code>safety.rearm(side, data)</code>, which holds the arm where it is so it doesn't jump back to the old target.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="arms"><div class="wrap">
+ <h2>Arm to arm: the hands meet gently instead of colliding</h2>
+ <div class="grid2">
+  <figure><img src="../../media/safety/arms_off.gif" alt="Both hands swung into each other without bubbles" loading="lazy"><figcaption><b>Bubbles off.</b> Hands meet at about 1.3 m/s: 446 N of contact, 70 N on a finger.</figcaption></figure>
+  <figure><img src="../../media/safety/arms_full.gif" alt="Both hands swung toward each other with bubbles" loading="lazy"><figcaption><b>Bubbles on.</b> Both arms slow on approach: 6.5 N of contact, 6.7 N on a finger, no trip.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+ <h2>How it works</h2>
+ <div class="grid2">
+  <div><h3>1. Flange force trip, per arm</h3>
+  <div class="eq">F_ext = Σ m_i (a_i − g) − R_site · f_sensor
+LPF 50 Hz, 4 ms delay
+|F_ext| > 22 N for 3 samples → freedrive</div>
+  <p>The force sensor at each flange gives the wrench between wrist_3 and the adapter + hand. Removing the payload's weight and inertia leaves one vector: the external force on the hand, in the world frame. Inertia is taken per link (adapter, palm, every phalanx), because a rigid-hand model reads finger swing under hard braking as 28 N of force and caused a false trip. On hardware, finger accelerations come from the hand's 1 kHz encoders.</p></div>
+  <div><h3>2. Contact bubbles, both arms</h3>
+  <div class="eq">v_allow(d) = √(0.15² + 2 · 3.0 · d)   m/s
+d = gap between the un-inflated shapes
+closing > v_allow → slow target + brake</div>
+  <p>Capsules wrap the upper arm, elbow, forearm, wrists and hand (+3 cm on links, +5 cm on hands); boxes wrap the board, column and head (+5 cm). For each overlapping pair, closing speed is measured at the closest points. Over the curve, the arm's servo-target increments are scaled by v_allow / v and a Cartesian damper (1500 N per m/s, max 250 N) pushes along the normal. Below the curve nothing changes: at 0.25 m/s the hand is touched only in the last 7 mm.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="tuning"><div class="wrap">
+ <h2>Tuning: why 22 N and 0.15 m/s</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Peak |F<sub>ext</sub>| at flange</th><th>Worst finger</th><th>Trips?</th><th>Must it?</th></tr></thead><tbody>
+  <tr><td>Fast arm move + fist snap in free air</td><td class="n">0.0 N</td><td class="n">–</td><td>no</td><td>no</td></tr>
+  <tr><td>Cube grasp, left / right</td><td class="n">14.3 / 18.7 N</td><td class="n">15.2 / 17.1 N</td><td>no</td><td>no</td></tr>
+  <tr><td>Slow press, safety on</td><td class="n">22.0 N</td><td class="n">8.2 N</td><td>yes, 22 N</td><td>yes</td></tr>
+  <tr><td>Slow press, no safety</td><td class="n">79.7 N</td><td class="n bad">41.7 N</td><td>–</td><td>–</td></tr>
+  <tr><td>Hands swung together, bubbles on</td><td class="n">6.3 N</td><td class="n">6.7 N</td><td>no</td><td>no</td></tr>
+ </tbody></table></div>
+ <p style="margin-top:14px"><b>Threshold.</b> It has to clear the grasp (18.7 N) and stay under the rated single-finger load (29.4 N), since in a fingertip poke the flange force is the finger force. 22 N leaves 18% over the grasp and 25% under the limit. That window is narrow, so re-tune on hardware with real F/T noise.</p>
+ <p><b>Contact speed.</b> A fingertip-first impact loads the finger at about 6 N + 115 N per m/s of impact speed and crosses 29.4 N at about 0.23 m/s. Gear rotor inertia stops the soft finger servos from yielding in time. 0.15 m/s gives about 20 N.</p>
+</div></section>
+
+<section class="band" id="sensor"><div class="wrap">
+ <h2>Flange sensor check</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Applied / truth (N)</th><th>Estimate (N)</th></tr></thead><tbody>
+  <tr><td>At rest (raw sensor 6.047 N = hand + adapter weight 6.049 N)</td><td class="n">0, 0, 0</td><td class="n">0.00, 0.00, 0.00</td></tr>
+  <tr><td>Force on palm</td><td class="n">0, 0, 10</td><td class="n">0.00, 0.00, 10.00</td></tr>
+  <tr><td>Force on palm</td><td class="n">5, −8, 3</td><td class="n">5.00, −8.00, 3.00</td></tr>
+  <tr><td>Force on palm</td><td class="n">−4, 15, −9</td><td class="n">−4.00, 15.00, −9.00</td></tr>
+  <tr><td>Fingers pressed on table, vs summed contact forces</td><td class="n">−0.91, −0.22, 1.50</td><td class="n">−0.94, −0.23, 1.53</td></tr>
+ </tbody></table></div>
+ <p style="margin-top:12px">The sensors exist and read correctly on both arms: sign, frame, payload removal and agreement with contact ground truth. The sim sensor is noiseless, so this checks the pipeline, not real sensor noise or drift.</p>
+</div></section>
+
+<section class="band alt" id="caveats"><div class="wrap">
+ <h2>Caveats</h2>
+ <ul>
+  <li>No official Wuji datasheet exists. The 3 kg finger / 10 kg hand ratings come from reseller listings and are rated loads, not breaking loads. Breakage is probably higher, which would make the filter conservative.</li>
+  <li>Finger forces depend on MuJoCo's soft contacts (Wuji solref 0.02) and Wuji's round-number armature. Treat the 0.23 m/s break speed as order-of-magnitude until measured.</li>
+  <li>The bubble shapes are hand-fitted capsules. The hand capsule core leaves the open thumb 3.4 cm outside it. The thumb is still inside the 5 cm bubble margin, so the curve's distance d is optimistic for thumb-first contact.</li>
+  <li>The grasp is scripted (IK + closure). A policy that pushes harder than 22 N into the table will trip. That is the intended behaviour, but watch for it in evals.</li>
+  <li>Gravity-comp mode assumes the hand's payload is modelled correctly. With a wrong payload the arm drifts, as a real UR in freedrive does.</li>
+ </ul>
+ <p><b>Code:</b> <code>urgantry_sim/safety_filter.py</code> (filter), hooks in <code>urgantry_sim/ur_controller.py</code> (<code>set_freedrive</code>, <code>speed_scale</code>, <code>extra_torque</code>), <code>scripts/safety/run_scenarios.py</code> (all of the above), <code>scripts/safety/grasp_search.py</code>.</p>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script src="data.js"></script>
+<script>
+{
+const D=window.D, css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.pageX+12,document.documentElement.clientWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.pageY-40)+'px'}
+function hideTip(){tip.style.opacity=0}
+function chart(el,opt){
+ const draw=()=>{
+  const W=el.clientWidth,H=el.clientHeight,small=W<520,m={l:small?36:46,r:12,t:10,b:small?34:40};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=v=>m.l+(v-opt.x0)/(opt.x1-opt.x0)*iw, Y=v=>m.t+ih-(v-opt.y0)/(opt.y1-opt.y0)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label}">`;
+  const ink2=css('--ink2'),line=css('--line');
+  for(const v of opt.yt){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}" stroke-width="1"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${ink2}">${v}</text>`}
+  for(const v of (small?opt.xt.filter((_,i)=>i%2==0):opt.xt)){s+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="${ink2}">${v}</text>`}
+  s+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${ink2}">${opt.xl}</text>`;
+  for(const r of opt.refs||[]){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="${css(r.c)}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-m.r-4}" y="${Y(r.v)-6}" text-anchor="end" font-size="12" fill="${css('--ink')}">${r.t}</text>`}
+  for(const sr of opt.series){const c=css(sr.c);
+   s+=`<path d="${sr.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(Math.min(p[1],opt.y1)).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+   if(sr.dots)for(const p of sr.pts)s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${c}" stroke="${css('--card')}" stroke-width="2"/>`}
+  s+=`<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+  s+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="${ink2}" stroke-width="1" opacity="0"/></svg>`;
+  el.innerHTML=s;
+  const hit=el.querySelector('.hit'),xh=el.querySelector('.xh');
+  hit.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();const xv=opt.x0+(e.clientX-r.left-m.l)/iw*(opt.x1-opt.x0);
+   const xs=opt.series[0].pts.map(p=>p[0]);let k=0;xs.forEach((x,i)=>{if(Math.abs(x-xv)<Math.abs(xs[k]-xv))k=i});
+   xh.setAttribute('x1',X(xs[k]));xh.setAttribute('x2',X(xs[k]));xh.setAttribute('opacity',.5);
+   showTip(e,opt.tip(k))});
+  hit.addEventListener('pointerleave',()=>{hideTip();xh.setAttribute('opacity',0)});
+ };
+ const ro=new ResizeObserver(draw);ro.observe(el);
+}
+const sw=D.sweep, f1=x=>x.toFixed(1);
+chart(document.getElementById('c-sweep'),{label:'Peak finger force versus commanded slam speed',x0:0,x1:1.55,y0:0,y1:160,xt:[0,0.25,0.5,0.75,1,1.25,1.5],yt:[0,40,80,120,160],xl:'Commanded hand speed (m/s)',
+ refs:[{v:29.4,c:'--alarm',t:'29.4 N limit'}],
+ series:[{c:'--s1',dots:1,pts:sw.off.map(r=>[r[0],r[2]])},{c:'--s2',dots:1,pts:sw.force.map(r=>[r[0],r[2]])},{c:'--s3',dots:1,pts:sw.full.map(r=>[r[0],r[2]])}],
+ tip:k=>`<b>${sw.off[k][0]} m/s commanded</b><br>No safety: ${f1(sw.off[k][2])} N<br>Force trip only: ${f1(sw.force[k][2])} N<br>Trip + bubbles: ${f1(sw.full[k][2])} N (impact ${sw.full[k][1].toFixed(2)} m/s)`});
+document.querySelector('#t-sweep tbody').innerHTML=sw.off.map((r,i)=>{const fo=sw.force[i],fu=sw.full[i],c=v=>v>29.4?' class="n bad"':' class="n"';
+ return `<tr><td class="n">${r[0].toFixed(2)} m/s</td><td class="n">${r[1].toFixed(2)} / ${fu[1].toFixed(2)} m/s</td><td${c(r[2])}>${f1(r[2])} N</td><td${c(fo[2])}>${f1(fo[2])} N</td><td${c(fu[2])}>${f1(fu[2])} N</td></tr>`}).join('');
+const ts=(o,k)=>o.t.map((t,i)=>[t,o[k][i]]);
+const G=D.grasp;
+chart(document.getElementById('c-grasp'),{label:'Flange force during the grasp',x0:0,x1:G.t[G.t.length-1],y0:0,y1:30,xt:[0,1,2,3,4,5,6],yt:[0,10,20,30],xl:'Time (s)',
+ refs:[{v:22,c:'--ink',t:'trip 22 N'}],series:[{c:'--s1',pts:ts(G,'F_left')},{c:'--s2',pts:ts(G,'F_right')}],
+ tip:k=>`t = ${G.t[k].toFixed(2)} s<br>Left: ${f1(G.F_left[k])} N<br>Right: ${f1(G.F_right[k])} N`});
+const P0=D.press_off,P1=D.press_full;
+chart(document.getElementById('c-press'),{label:'Flange force during the slow press',x0:0,x1:P0.t[P0.t.length-1],y0:0,y1:90,xt:[0,1,2,3,4,5,6,7,8],yt:[0,30,60,90],xl:'Time (s)',
+ refs:[{v:22,c:'--ink',t:'trip 22 N'}],series:[{c:'--s1',pts:ts(P0,'F_right')},{c:'--s3',pts:ts(P1,'F_right')}],
+ tip:k=>`t = ${P0.t[k].toFixed(2)} s<br>No safety: ${f1(P0.F_right[k])} N<br>Safety on: ${f1(P1.F_right[k])} N${P1.trip_right[k]?' (tripped)':''}`});
+}
+</script>
+</body>
+</html>

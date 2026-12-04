@@ -1,0 +1,22 @@
+{
+ "left": {
+  "peak_F_est": 1.342171983717969e-14,
+  "peak_finger": 0.0,
+  "peak_net_contact": 0.0,
+  "tripped": false,
+  "trip_time": null,
+  "slowed_steps": 0,
+  "peak_hand_speed": 0.0003288074919370419
+ },
+ "right": {
+  "peak_F_est": 33.04693135608005,
+  "peak_finger": 43.527594457857276,
+  "peak_net_contact": 43.527594248768935,
+  "tripped": true,
+  "trip_time": 1.1120000000000008,
+  "slowed_steps": 0,
+  "peak_hand_speed": 0.3713664636515958,
+  "impact_speed": 0.33780922125299817,
+  "commanded_speed": 0.3
+ }
+}

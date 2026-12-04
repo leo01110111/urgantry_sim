@@ -11,18 +11,24 @@ two ways:
 3. **As plain MJCF files** (`scene_wuji.xml`, `scene_sharpa.xml` in the repo
    root) for tools that only take an XML file, with no Python package needed.
 
-The arm MJCF lives at `universal_robots_ur5e/ur5e.xml` for historical reasons;
-the robot is a UR7e.
+The arm model (`urgantry_sim/universal_robots_ur7e/ur7e.xml`) is built on the
+MuJoCo Menagerie UR5e, which has the same geometry, with UR7e dynamics and a
+UR-style controller added; see "Arm model" below.
 
 ## Install
 
 ```bash
 git clone https://github.com/leo01110111/urgantry_sim.git
 cd urgantry_sim
-uv sync --extra viz          # or: pip install -e ".[viz]"
+scripts/setup_env.sh         # .venv from uv.lock: Python 3.12 + all extras
 ```
 
-The `viz` extra (OpenCV) is only needed for `test_viz.py`.
+`scripts/setup_env.sh` (re)creates the repo's environment with uv
+(`--fresh` rebuilds it from scratch). The repo pins Python 3.12
+(`.python-version`) because the real-arm tools need `ur_rtde==1.6.3`. Extras:
+`viz` (OpenCV, for `test_viz.py`), `real` (ur_rtde, pyyaml: talking to the real
+arms) and `sysid` (scipy, matplotlib: fitting). A plain `uv sync --extra viz`
+or `pip install -e ".[viz]"` is enough for the sim alone.
 
 Headless machines need an offscreen GL backend for camera rendering:
 
@@ -52,13 +58,42 @@ while building the model; they are harmless (the root model's solver options win
   along the mount edge, +y away from the mount, +z up. Meters.
 - Table board top: z = 0.775 (`BOARD_TOP`). Exposed area: x in [-0.56, 0.56],
   y in [-0.2925, 0.2925].
-- Physics timestep: 2 ms. Every actuator is a position servo (ctrl = joint
-  target in radians).
+- Physics timestep: 2 ms. Hand actuators are position servos (ctrl = joint
+  target in radians). Arm actuators are torque motors (ctrl = joint torque in
+  N m), closed by a UR-style controller in Python (`ur_controller.py`, see
+  "Arm controller" below).
+- Arm mounting: both bases hang upside down off the gantry head, splayed 45 deg
+  outward. The right base is also turned 90 deg clockwise (seen from above) on
+  its mount, as on the real arm (`RIGHT_BASE_YAW_DEG = -90` in
+  `build_urgantry.py`; `LEFT_BASE_YAW_DEG` for the left).
 - One camera, `top1`: wide-angle (80 deg fovy) on the front of the gantry head,
   looking down the workspace past the arms.
 - Optional props (`spawn_props=True`): a 5 cm green cube (`block`) at about
   (0.32, -0.07) and an open cardboard tray (`cardboard_box`) mirrored at x = -0.32.
   **The default is the bare scene without them.**
+
+### Arm model
+
+The UR7e and UR5e share geometry, so the arm starts from the [MuJoCo Menagerie
+UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e)
+(kinematics, meshes, collision geometry unchanged). Changes from Menagerie,
+detailed with sources in
+[`universal_robots_ur7e/README.md`](urgantry_sim/universal_robots_ur7e/README.md):
+
+- **Link masses, COMs, inertias**: UR's own values (ROS2 `ur_description`,
+  `config/ur7e`, identical to `config/ur5e`), rotated into the MJCF body frames.
+  Menagerie's older estimates were 0.7 kg light and underestimated shoulder and
+  elbow gravity load by 12-27%.
+- **Drive armature**: 0.1 -> 1.915 kg m^2 (base, shoulder, elbow) and 0.212
+  kg m^2 (wrists), the rotor + gear inertia through the 101:1 gear (Gnad et al.,
+  IEEE Access 2026).
+- **Joint friction**: per-joint viscous `damping` and Coulomb `frictionloss`
+  from the same paper (UR5e mean). Real units vary ~50%, so treat as nominal.
+- **Actuators**: torque motors (+-150 / +-28 N m) instead of Menagerie's
+  position servos, driven by `URArmController` (see "Arm controller").
+- **Elbow range** +-160 deg instead of +-180 deg (predates the UR7e work).
+- **Names**: model, default class, files and folder renamed `ur5e` -> `ur7e`.
+  Body, joint and actuator names are unchanged.
 
 ### Hands
 
@@ -78,10 +113,10 @@ palms toward the table at home, fingers along +y, thumbs on the inner side.
 Order: left arm (6), left hand (H), right arm (6), right hand (H), with H = 20
 (Wuji) or 22 (Sharpa).
 
-| block | names | ctrlrange (rad) |
+| block | names | ctrlrange |
 |---|---|---|
-| left arm | `left_shoulder_pan`, `left_shoulder_lift`, `left_elbow`, `left_wrist_1`, `left_wrist_2`, `left_wrist_3` | +-2pi (elbow +-2.79) |
-| left hand, Wuji | `left_hand_finger{1..5}_joint{1..4}`, finger-major | +-1.57 |
+| left arm | `left_shoulder_pan`, `left_shoulder_lift`, `left_elbow`, `left_wrist_1`, `left_wrist_2`, `left_wrist_3` | torque, N m: +-150 (pan, lift, elbow), +-28 (wrists) |
+| left hand, Wuji | `left_hand_finger{1..5}_joint{1..4}`, finger-major | per joint, the joint's range |
 | left hand, Sharpa | `left_hand_thumb_{CMC_FE, CMC_AA, MCP_FE, MCP_AA, IP}`, `left_hand_{index,middle,ring}_{MCP_FE, MCP_AA, PIP, DIP}`, `left_hand_pinky_{CMC, MCP_FE, MCP_AA, PIP, DIP}` | per joint, the joint's range |
 | right arm / hand | same with `right_` | same |
 
@@ -117,7 +152,7 @@ env.close()
 |---|---|---|
 | `hand` | `"wuji"` | `"wuji"` or `"sharpa"` |
 | `spawn_props` | `False` | add the block and tray (enables the pick task) |
-| `normalized_actions` | `False` | `True`: actions in [-1, 1] mapped onto each ctrlrange |
+| `normalized_actions` | `False` | `True`: actions in [-1, 1] mapped onto each target range |
 | `control_hz` | `20.0` | policy rate; each `step()` runs `round(1 / (control_hz * 0.002))` physics steps |
 | `max_episode_steps` | `400` | env truncates itself; no gym `TimeLimit` wrapper is added |
 | `image_size` | `224` | square size of the `top1` render |
@@ -126,9 +161,12 @@ env.close()
 
 ### Spaces
 
-- **Action** `Box((nu,), float32)`, nu = 52 (Wuji) or 56 (Sharpa): actuator
-  targets in the order above.
-  Raw radians clipped to ctrlrange, or [-1, 1] with `normalized_actions=True`.
+- **Action** `Box((nu,), float32)`, nu = 52 (Wuji) or 56 (Sharpa): joint
+  position targets in radians, in the actuator order above. Hand targets go to
+  the hand actuators (range = their ctrlrange). Arm targets (range = the joint
+  range, +-2pi, elbow +-2.79) go to the arm controller, a copy of the real
+  follower loop (see "Arm controller"). Raw radians, or [-1, 1] with
+  `normalized_actions=True`.
 - **Observation** `Dict`:
   - `state`: `(nu,)` float32 joint positions, same order as the action.
   - `image`: `(image_size, image_size, 3)` uint8 RGB from `top1`.
@@ -144,7 +182,7 @@ env.close()
 ### Reset
 
 Deterministic: both arms go to the home pose (hands open, palms down over the
-table, fingers pointing +y) with actuators commanded to hold it; props go back to
+table, fingers pointing +y) and the arm controller holds it; props go back to
 fixed rest poses. No randomization.
 
 ### Remote policies (OpenPi)
@@ -162,17 +200,22 @@ websocket server; feed the returned action chunk back through `env.step()`.
 ```python
 import mujoco
 import numpy as np
-from urgantry_sim.build_urgantry import build_scene, set_hand, HAND_CLOSED
+from urgantry_sim.build_urgantry import build_scene, set_hand, HAND_CLOSED, LEFT_HOME_POSE
+from urgantry_sim.ur_controller import URArmController
 
 model, data = build_scene()                   # or build_scene(spawn_props=True, hand="sharpa")
-# data is at the home pose, ctrl holds it, mj_forward has been run.
+# data is at the home pose, mj_forward has been run.
+arms = URArmController(model)
+arms.reset(data)                              # hold the current arm pose
 
-# Command joints by actuator name (position targets, radians).
-data.ctrl[model.actuator("right_elbow").id] -= 0.2
+# Arm: joint command (radians, ARM_JOINTS order); approached at <= 0.5 rad/s.
+target = np.array(LEFT_HOME_POSE); target[2] -= 0.2
+arms.set_target("left", target)
+# Hands: position actuators, write ctrl directly.
 set_hand(model, data, "left", HAND_CLOSED)    # left hand to a fist, either hand model
 
 for _ in range(500):                          # 1 s at the 2 ms timestep
-    mujoco.mj_step(model, data)
+    arms.step(model, data)                    # use this instead of mj_step
 
 # Read state.
 q = data.qpos[model.joint("right_elbow_joint").qposadr[0]]
@@ -191,7 +234,100 @@ rgb = renderer.render()                       # (480, 640, 3) uint8
 | `build_spec(spawn_props=False, hand="wuji")` | editable `mujoco.MjSpec`; add bodies, cameras, sensors before compiling |
 | `build_model(spawn_props=False, hand="wuji")` | compiled `MjModel` |
 | `build_scene(spawn_props=False, hand="wuji")` | `(model, data)` at the home pose, ready to step |
-| `set_initial_pose(model, data)` | resets arms and hands to home and props to rest (call `mj_forward` after) |
+| `set_initial_pose(model, data)` | resets arms and hands to home and props to rest, arm ctrl = gravity torques (call `mj_forward` after) |
+
+### Arm controller
+
+`ur_controller.URArmController` copies the loop that drives the real arms, the
+FACTR follower (`factr_teleop_ur7e`, `factr_teleop_ur7e_rollout.py`), so the
+sim and the robot see the same controller. Every physics step (500 Hz, the real
+loop rate) it does what the follower does:
+
+1. Steps the servo target toward the latest command by at most 0.5 rad/s per
+   joint. No interpolation, no velocity feedforward.
+2. `tau = clip(kp (q_servo - q) - kd dq, +-tau_max)`, with the follower's
+   kp = [385, 200, 200, 80, 50, 96], kd = [55, 30, 30, 9, 7, 7],
+   tau_max = [50, 50, 30, 12, 12, 12] N m.
+3. Adds what `directTorque(..., friction_comp=True)` adds inside the UR
+   controller: gravity of the arm and payload (adapter + hand), and friction
+   compensation from the **measured** velocity, `friction_comp_scale *
+   (Fc tanh(dq / eps) + Fv dq)`. The total is clipped to 150 / 28 N m.
+
+API: `reset(data)` holds the current pose, `set_target(side, q)` sets a new
+command (any rate), `step(model, data)` = `mj_step1`, torques, `mj_step2`.
+Plain `mj_step` leaves the arm ctrl at whatever it was. Constructor arguments
+(`kp`, `kd`, `tau_max`, `max_joint_speed`, `gravity_comp`,
+`friction_comp_scale`) override the follower defaults; `arm_gravity(model,
+data, side)` returns the gravity term on its own.
+
+What it predicts, with the nominal friction in `ur7e.xml`:
+
+- The arm lags a moving target by about kd/kp, 0.07-0.15 s per joint, since
+  the D term acts on the measured velocity: 1-3 deg RMS on 0.1 rad / 0.5 Hz sine
+  commands.
+- Stiction leaves a deadband, because friction compensation from measured
+  velocity is zero at rest: a 0.02 rad step stalls 0.9 deg short on
+  shoulder_lift and 0.6 deg on the elbow; larger steps settle within ~1.3 deg.
+- Holding error at home is ~0.001 deg (2-5 deg without gravity compensation).
+
+Whether the real arm shows the same lag, deadband and hold error is exactly
+what `docs/tuning_procedure.md` measures; the friction values and how much of
+them UR's `friction_comp` cancels are the main unknowns.
+
+### Safety filter (`safety_filter.py`)
+
+`SafetyFilter` wraps `URArmController` and protects both hands. Step with
+`safety.step(model, data)` instead of `arms.step(model, data)`:
+
+```python
+from urgantry_sim.ur_controller import URArmController
+from urgantry_sim.safety_filter import SafetyFilter, SafetyConfig
+
+arms = URArmController(model)
+safety = SafetyFilter(model, arms)          # SafetyConfig() defaults below
+arms.reset(data); safety.reset(data)
+for ...:
+    arms.set_target("right", q)
+    safety.step(model, data)
+    safety.force_ext["right"]               # (3,) external force on the hand, world frame, N
+    safety.state["right"].tripped           # latched until safety.rearm("right", data)
+```
+
+It has two layers:
+
+1. **Flange force trip.** The flange F/T sensor (`{side}_ft_force`) reading is
+   turned into one vector: the external force on the hand, with the
+   adapter + hand weight and inertia removed (`F_ext = sum m_i (a_i - g) - f_flange`),
+   low-passed at 50 Hz and delayed 4 ms like a real sensor stream. When
+   `|F_ext|` stays above **22 N** for 3 samples, that arm switches to
+   gravity-compensation mode (`URArmController.set_freedrive`): no PD torque,
+   only gravity compensation, plus friction compensation steered by the
+   measured push, so any remaining force back-drives the arm. The 22 N
+   threshold sits above the 14-19 N a tabletop cube grasp puts on the hand
+   (pressing into the cube and table included) and below the 29.4 N rated
+   single-finger load (3 kg hook; the hand is rated 10 kg whole).
+2. **Contact bubbles.** Capsules around each arm link and hand, boxes around
+   the table and the gantry stand, inflated 3-5 cm. Where two bubbles overlap,
+   the closing speed is limited to `v_allow(d) = sqrt(0.15^2 + 2 * 3.0 * d)`
+   m/s (d = distance between the un-inflated shapes): the servo target slows
+   and a Cartesian damper acts on the excess speed. Slow motion and contact
+   are left alone; the curve only stops a hand from arriving faster than
+   0.15 m/s. A fingertip-first impact above ~0.23 m/s overloads a finger
+   before the force trip can react.
+
+`scripts/safety/run_scenarios.py` runs the checks (sensor, grasp, slow press,
+back-drive, slams at 0.1-1.5 m/s, hands swung together) and writes clips and
+`summary.json` to `media/safety/`. `scripts/safety/grasp_search.py` is the grid
+search that found the grasps.
+
+### Fitting the arm to the real robot (`sysid/`)
+
+`docs/tuning_procedure.md` is the full procedure. In short: record each real
+arm with `sysid/record_real.py` (self-contained: the follower loop, gains and
+addresses live in `sysid/`; `sysid/goto_pose.py` moves an arm to a pose), fit with `sysid/fit.py` (armature, static and residual
+friction, delay, flange payload residual; kp/kd stay the follower's), and
+apply the resulting `params.json` per arm with `urgantry_sim/arm_params.py`.
+`sysid/synth.py` makes synthetic logs with known parameters to check the fitter.
 
 ### Helpers and constants
 
@@ -243,7 +379,7 @@ from urgantry_sim.build_urgantry import apply_initial_view
 with mujoco.viewer.launch_passive(model, data) as viewer:
     apply_initial_view(viewer)
     while viewer.is_running():
-        mujoco.mj_step(model, data)
+        arms.step(model, data)                # URArmController from above
         viewer.sync()
 ```
 
@@ -283,9 +419,13 @@ What is in them:
   flange adapter and hands, the `top1` camera, the wrist F/T sensors. Names and
   actuator order are the same as in the Python-built model.
 - Keyframe `home`: the same qpos and ctrl that `set_initial_pose` sets (arms at
-  home, hands open). Reset to it before stepping, otherwise every joint starts at
-  zero. Ignore `left_home` / `right_home`: they come from the UR menagerie model
-  and only pose one arm.
+  home, hands open, arm ctrl = the gravity torques of that pose). Reset to it
+  before stepping, otherwise every joint starts at zero.
+- The arm actuators are torque motors. Without `URArmController` (Python
+  package) the keyframe's gravity torques keep the arms at home, but nothing
+  moves them to a target or corrects them under contact.
+- Ignore the `left_home` / `right_home` keyframes: they come from the single-arm
+  `ur7e.xml` and only pose one arm.
 - Mesh and texture paths are relative to the repo root (`urgantry_sim/...`), so
   the files must stay in the repo root next to the `urgantry_sim/` folder.
 
@@ -307,24 +447,27 @@ uv run python urgantry_sim/build_urgantry.py --hand sharpa --export scene_sharpa
 How closely they match the Python-built model (checked for both hands, with and
 without props): identical sizes, names, solver options and parameters. The
 largest difference is 1.6e-9, a rounded inertia on the fixed UR base. Sharpa
-trajectories match to 1e-10 over 2 s of random commands. Wuji matches until a
-~5e-8 solver-level difference appears and its finger contacts amplify it (the
-same model perturbed by 1e-9 diverges similarly), reaching 1e-3 rad after 2 s.
+trajectories match to 1e-10 over 2 s of random commands, Wuji to 2e-7 rad (its
+finger contacts amplify solver-level differences).
 
-The export writes two things explicitly that MuJoCo's `MjSpec.to_xml()` gets
+The export writes three things explicitly that MuJoCo's `MjSpec.to_xml()` gets
 wrong for this scene: every joint axis (otherwise `axis="0 0 1"` is dropped as a
 default and the Wuji finger joints inherit the UR arm's `0 1 0`), and body
-quaternions at full precision (otherwise rounded to ~6 digits).
+quaternions and actuator gains at full precision (otherwise rounded to ~6
+digits).
 
 ---
 
 ## Third-party assets
 
-- `urgantry_sim/universal_robots_ur5e/`: derived from the MuJoCo Menagerie UR5e
-  model (BSD-3-Clause, see its `LICENSE`), re-tuned toward UR7e specs.
-- `urgantry_sim/wuji_hand/`: MJCF and meshes from
-  [wuji-technology/wuji-hand-description](https://github.com/wuji-technology/wuji-hand-description)
-  (MIT, see its `LICENSE`).
+- `urgantry_sim/universal_robots_ur7e/`: derived from the MuJoCo Menagerie UR5e
+  model (BSD-3-Clause, see its `LICENSE`), with UR7e dynamics and torque-motor
+  actuators (changes listed in its `README.md`).
+- `urgantry_sim/wuji_hand/`: Wuji Hand 1 MJCF and meshes from
+  [wuji-technology/wuji-description](https://github.com/wuji-technology/wuji-description)
+  `hand/body-with-soft` (MIT, see its `LICENSE`). `build_urgantry.py` applies
+  physics overrides at load time; see `wuji_hand/README_wuji.md` for what they
+  are and which parameters are still unmeasured.
 - `urgantry_sim/sharpa_wave/`: Sharpa Wave MJCF and meshes from
   [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/sharpa_wave)
   (Apache-2.0, see its `LICENSE`).

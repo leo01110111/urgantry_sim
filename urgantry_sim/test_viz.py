@@ -5,6 +5,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 from build_urgantry import apply_initial_view, build_scene, capture_state, parse_scene_args
+from ur_controller import URArmController
 
 CAMERAS = ["top1"]
 
@@ -12,6 +13,8 @@ CAMERAS = ["top1"]
 def main():
     args = parse_scene_args()
     model, data = build_scene(spawn_props=args.props, hand=args.hand)
+    arms = URArmController(model)
+    arms.reset(data)   # hold the home pose
     renderer = mujoco.Renderer(model, height=300, width=450)
 
     # A camera's user[0] is its target capture fps; cameras without one update
@@ -33,7 +36,7 @@ def main():
         while viewer.is_running():
             step_start = time.time()
 
-            mujoco.mj_step(model, data)
+            arms.step(model, data)
             viewer.sync()
 
             frames = []

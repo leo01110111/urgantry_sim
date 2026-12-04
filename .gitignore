@@ -4,3 +4,5 @@ __pycache__/
 build/
 dist/
 MUJOCO_LOG.TXT
+sysid_logs/
+sysid_results/

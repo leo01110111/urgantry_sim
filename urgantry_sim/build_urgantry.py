@@ -9,11 +9,10 @@ mount is the
 112 cm along the mount edge x 58.5 cm deep. Defines the reward functions used
 in env.py.
 
-NOTE FOR FUTURE AGENTS: the arm is a **UR7e**. The MJCF still lives at
-`universal_robots_ur5e/ur5e.xml` (and the menagerie dir keeps its UR5e name)
-because it started as the menagerie UR5e and is being re-tuned in place to UR7e
-physics. Treat the robot as a UR7e everywhere; only the on-disk file paths keep
-the legacy "ur5e" name.
+The arm is a UR7e: `universal_robots_ur7e/ur7e.xml`, built from the MuJoCo
+Menagerie UR5e model (same geometry) with UR7e link inertials, drive armature and
+friction, and torque-motor actuators driven by ur_controller.URArmController. See
+universal_robots_ur7e/README.md for the full list of changes.
 
 Pure-XML <attach> of an <include>d robot doesn't work (include merges the robot's
 bodies into the worldbody; attach needs the robot kept as a separate child model),
@@ -38,17 +37,23 @@ from pathlib import Path
 import numpy as np
 import mujoco
 
+try:
+    from .ur_controller import URArmController, arm_gravity
+except ImportError:   # run as a script from inside urgantry_sim/
+    from ur_controller import URArmController, arm_gravity
+
 # Resolved relative to this file (not the process cwd) so the package works
 # whether it's run in-place (`cd urgantry_sim && python test_viz.py`) or installed
 # and imported from anywhere (`import urgantry_sim`).
 ASSET_DIR = Path(__file__).resolve().parent
 
-# UR7e arm MJCF. Path keeps the legacy "ur5e" name (see module docstring); the
-# physics in that file is being changed to a UR7e.
-UR7E_PATH = str(ASSET_DIR / "universal_robots_ur5e" / "ur5e.xml")
+# UR7e arm MJCF (see module docstring).
+UR7E_PATH = str(ASSET_DIR / "universal_robots_ur7e" / "ur7e.xml")
 
-# Hand MJCF + meshes are verbatim copies: `wuji_hand/` from
-# wuji-technology/wuji_hand_description, `sharpa_wave/` from mujoco_menagerie.
+# Hand MJCF + meshes are verbatim copies: `wuji_hand/` is Wuji Hand 1 from
+# wuji-technology/wuji-description hand/body-with-soft (see wuji_hand/README_wuji.md;
+# _wuji_overrides layers our physics edits on at load time), `sharpa_wave/` from
+# mujoco_menagerie.
 # Both share one palm frame convention, so they mount with the same HAND_ROLL:
 # fingers grow along palm +z, the grasping side faces palm +x (measured: curling
 # moves the fingertips toward +x), thumb on palm -y for the left hand, +y right.
@@ -60,8 +65,35 @@ HAND_PATHS = {
     "sharpa": {side: str(ASSET_DIR / "sharpa_wave" / f"{side}_hand.xml")
                for side in ("left", "right")},
 }
-# Palm body name after the Sharpa side prefix is stripped (see _strip_side_prefix).
+# Palm body name after the MJCF's own side prefix is stripped (see _strip_side_prefix).
 HAND_PALM = {"wuji": "palm_link", "sharpa": "hand_C_MC"}
+
+# ------------------------------------------------- Wuji Hand 1 physics overrides
+# Upstream wuji-description gives per-joint kp, kv, armature (5e-4 on thumb
+# joint1-2 and every finger joint1, else 2e-4), damping 0, actuator force limits
+# and link inertials (wuji_hand/params.csv). Those are kept as is. Its force
+# limits are torque constant x 1.5 A, the SDK's default effort limit (e.g. MCP
+# flexion 0.62 N*m = 0.41 N*m/A x 1.5 A), so they are rescaled here to the current
+# limit the real hand runs at: wujihandpy write_joint_effort_limit, 0-3.5 A.
+WUJI_UPSTREAM_CURRENT_A = 1.5
+WUJI_CURRENT_LIMIT_A = 1.5
+# Joint friction is left at upstream's 0. Wuji's identified Hand 2 values
+# (0.011-0.053 N*m, wuji-mjlab hand2_constants.py) don't transfer: against Hand
+# 1's soft kp (0.18-0.69 N*m/rad) they open a friction/kp dead band of up to
+# 0.15 rad, far from the hand's +-1 mm repeatability spec. Hand 1 friction and
+# kp have to be measured together on the real hand.
+# Contact on every hand collision geom: Wuji's own sim tuning (wuji-mjlab, Hand 1
+# and Hand 2 tasks). priority=1 makes these win over the other geom's values;
+# condim 4 adds torsional friction, which fingertip pads have.
+WUJI_GEOM_FRICTION = (0.7, 0.005, 0.0001)
+WUJI_GEOM_SOLREF = (0.02, 1.5)
+WUJI_GEOM_CONDIM = 4
+# The real hand passes position targets through a first-order low-pass on the
+# motor board (wujihandpy filter.LowPass(cutoff_freq), the realtime controller's
+# filter). Set this to the cutoff in Hz to model it (actuator activation filter,
+# tau = 1/(2 pi fc)); None = no filter (equivalent to cutoff >= 1 kHz, which
+# wujihandpy treats as off).
+WUJI_LOWPASS_HZ = None
 
 # ---------------------------------------------------------------- measurements
 TABLE_H = 0.76          # aluminum frame top height
@@ -107,7 +139,7 @@ ARM_JOINTS = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "w
 # (+-0.372, 0.092, 1.032) with the grasp side (palm +x) -> world -z and
 # palm +z (fingers) -> world +y.
 LEFT_HOME_POSE = [ 1.7002, -1.5626,  1.6061, -0.0435,  1.7002,  0.7908]
-RIGHT_HOME_POSE = [-1.7002, -1.5789, -1.6061, -3.0981, -1.7002, -0.7908]
+RIGHT_HOME_POSE = [-0.1294, -1.5789, -1.6061, -3.0981, -1.7002, -0.7908]  # pan +90 deg for the turned right base (same hand pose)
 
 # Hand closure for set_hand: 0 = open, 1 = fist. All-zero ctrl is the flat open
 # hand for both models.
@@ -135,7 +167,7 @@ FLANGE_FACE_Z = -0.00106
 ADAPTER_T = 0.0217
 ADAPTER_R = 0.0315                     # ISO 9409-1-50 flange, 63 mm
 ADAPTER_MASS = 0.09
-PALM_LIP_DEPTH = {"wuji": 0.0091, "sharpa": 0.0049}
+PALM_LIP_DEPTH = {"wuji": 0.0090, "sharpa": 0.0049}
 ADAPTER_RGBA = [0.75, 0.76, 0.78, 1]
 HAND_ROLL = {
     "left": [1.0, 0.0, 0.0, 0.0],
@@ -187,8 +219,23 @@ def _upside_down_quat(tilt: float) -> list[float]:
     return quat.tolist()
 
 
-LEFT_BASE_QUAT = _upside_down_quat(ARM_TILT)
-RIGHT_BASE_QUAT = _upside_down_quat(-ARM_TILT)
+def _with_base_yaw(quat: list[float], yaw_deg: float) -> list[float]:
+    """Turn a mount quat by yaw_deg about the base's own +z (the shoulder_pan
+    axis), i.e. bolt the base on rotated about its mounting face."""
+    yaw = np.deg2rad(yaw_deg)
+    out = np.zeros(4)
+    mujoco.mju_mulQuat(out, np.asarray(quat, float), np.array([np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2)]))
+    return out.tolist()
+
+
+# How each real base is turned on its mount relative to the sim's default
+# (degrees about the base axis). The real right base sits 90 deg around from the
+# default: -90 = clockwise seen from above, looking down on the mount
+# (2026-11-29, from the physical arm).
+LEFT_BASE_YAW_DEG = 0.0
+RIGHT_BASE_YAW_DEG = -90.0
+LEFT_BASE_QUAT = _with_base_yaw(_upside_down_quat(ARM_TILT), LEFT_BASE_YAW_DEG)
+RIGHT_BASE_QUAT = _with_base_yaw(_upside_down_quat(-ARM_TILT), RIGHT_BASE_YAW_DEG)
 
 
 def _lookat_quat(cam_pos, target):
@@ -224,8 +271,22 @@ def _load_part(path: str) -> mujoco.MjSpec:
     return spec
 
 
+def _match_options(dst: mujoco.MjSpec, src: mujoco.MjSpec) -> None:
+    """Give a component spec the scene's <option> values before it is attached.
+    attach() keeps the parent's options and warns ("Attach conflict ... keeping
+    parent value") for every field where the child differs, e.g. ur7e.xml's
+    implicitfast integrator or the Wuji MJCF's tolerance / iterations / RK4. The
+    scene's values win either way, so this only silences the warning; the
+    compiled model is unchanged."""
+    for name in dir(src.option):
+        if name.startswith("_") or callable(getattr(src.option, name)):
+            continue
+        value = getattr(src.option, name)
+        setattr(dst.option, name, value.copy() if isinstance(value, np.ndarray) else value)
+
+
 def _strip_side_prefix(spec: mujoco.MjSpec, side: str) -> None:
-    """Drop the Sharpa MJCF's own 'left_'/'right_' name prefix (and the
+    """Drop the hand MJCF's own 'left_'/'right_' name prefix (and the
     references to those names), so the attach prefixes give
     'left_hand_index_MCP_FE' rather than 'left_hand_left_index_MCP_FE'."""
     prefix = f"{side}_"
@@ -240,13 +301,47 @@ def _strip_side_prefix(spec: mujoco.MjSpec, side: str) -> None:
         ex.bodyname2 = strip(ex.bodyname2)
 
 
-def _arm_with_hand(side: str, hand: str) -> mujoco.MjSpec:
+def _wuji_overrides(spec: mujoco.MjSpec) -> None:
+    """Our edits to the upstream Wuji Hand 1 MJCF (names already side-stripped).
+    Actuators lose upstream's '_actuator' suffix so they are named after their
+    joint ('finger1_joint1'), as before."""
+    for act in spec.actuators:
+        act.name = act.name.removesuffix("_actuator")
+        # Torque limit scales with the motor current limit (both caps: the
+        # actuator forcerange and the joint actuatorfrcrange hold the same value).
+        joint = spec.joint(act.target)
+        scale = WUJI_CURRENT_LIMIT_A / WUJI_UPSTREAM_CURRENT_A
+        act.forcerange = [f * scale for f in act.forcerange]
+        joint.actfrcrange = [f * scale for f in joint.actfrcrange]
+        if WUJI_LOWPASS_HZ is not None:
+            act.dyntype = mujoco.mjtDyn.mjDYN_FILTEREXACT
+            act.dynprm[0] = 1.0 / (2 * np.pi * WUJI_LOWPASS_HZ)
+    # Upstream keeps link2 (proximal phalanx, and the thumb's soft pad) off the
+    # palm with collision bits: link2 geoms are contype=conaffinity=2, all else 1.
+    # That also stops link2 touching any ordinary (1/1) object, so put every
+    # collision geom on bit 1 and exclude palm-link1/link2 pairs instead.
+    # Parent-child pairs (link_n / link_n+1) are already filtered by MuJoCo.
+    for geom in spec.geoms:
+        if geom.contype or geom.conaffinity:
+            geom.contype, geom.conaffinity = 1, 1
+            geom.friction = WUJI_GEOM_FRICTION
+            geom.solref = WUJI_GEOM_SOLREF
+            geom.condim = WUJI_GEOM_CONDIM
+            geom.priority = 1
+    for f in range(1, 6):
+        for link in (1, 2):
+            spec.add_exclude(bodyname1="palm_link", bodyname2=f"finger{f}_link{link}")
+
+
+def _arm_with_hand(side: str, hand: str, scene: mujoco.MjSpec | None = None) -> mujoco.MjSpec:
     """Load a UR7e, add the flange adapter body (frame = flange frame, i.e. the
     attachment site), and bolt the matching (left/right) hand onto the adapter.
     The hand's position actuators and its contact exclusions come along with the
     attach, prefixed 'hand_' (final actuator names e.g. 'left_hand_finger1_joint1'
     for Wuji, 'left_hand_index_MCP_FE' for Sharpa)."""
     arm = _load_part(UR7E_PATH)
+    if scene is not None:
+        _match_options(arm, scene)
     flange = arm.site("attachment_site")
     adapter = arm.body("wrist_3_link").add_body(name="flange_adapter",
                                                 pos=flange.pos, quat=flange.quat)
@@ -255,8 +350,11 @@ def _arm_with_hand(side: str, hand: str) -> mujoco.MjSpec:
                      pos=[0, 0, FLANGE_FACE_Z + ADAPTER_T / 2],
                      mass=ADAPTER_MASS, rgba=ADAPTER_RGBA)
     hand_spec = _load_part(HAND_PATHS[hand][side])
-    if hand == "sharpa":
-        _strip_side_prefix(hand_spec, side)
+    if scene is not None:
+        _match_options(hand_spec, scene)
+    _strip_side_prefix(hand_spec, side)
+    if hand == "wuji":
+        _wuji_overrides(hand_spec)
     palm = hand_spec.body(HAND_PALM[hand])
     palm.quat = HAND_ROLL[side]
     mount_z = FLANGE_FACE_Z + ADAPTER_T + PALM_LIP_DEPTH[hand]
@@ -270,7 +368,7 @@ def _materials(spec: mujoco.MjSpec) -> None:
                      rgb1=[0.8, 0.8, 0.78], rgb2=[0.8, 0.8, 0.78], width=512, height=3072)
 
     spec.add_texture(name="carpet", type=mujoco.mjtTexture.mjTEXTURE_2D,
-                     file=str(ASSET_DIR / "universal_robots_ur5e" / "assets" / "carpet.png"))
+                     file=str(ASSET_DIR / "universal_robots_ur7e" / "assets" / "carpet.png"))
     grid_mat = spec.add_material(name="grid", rgba=[1, 1, 1, 1], reflectance=0.0,
                                  texrepeat=[10, 10], texuniform=True)
     grid_mat.textures[mujoco.mjtTextureRole.mjTEXROLE_RGB] = "carpet"
@@ -329,6 +427,12 @@ def build_spec(spawn_props: bool = False, hand: str = DEFAULT_HAND) -> mujoco.Mj
         raise ValueError(f"hand must be one of {HANDS}, got {hand!r}")
     spec = mujoco.MjSpec()
     spec.compiler.autolimits = True
+    # Grasping: true (elliptic) friction cones, with friction 10x stiffer than the
+    # normal direction so held objects don't creep out of the soft contacts. Both
+    # hand MJCFs ask for this (Sharpa's <option>; Wuji's own tasks); attach drops
+    # a child's <option>, so it is set on the scene.
+    spec.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
+    spec.option.impratio = 10
     # Offscreen buffer sized for the OV9782 wrist cameras (1280x800); covers the
     # smaller top-camera / policy renders too.
     spec.visual.global_.offwidth = 1280
@@ -409,7 +513,7 @@ def build_spec(spawn_props: bool = False, hand: str = DEFAULT_HAND) -> mujoco.Mj
         mount.add_geom(name=f"plate_{side}", type=mujoco.mjtGeom.mjGEOM_BOX,
                        size=[0.075, 0.075, PLATE_T / 2], pos=[0, 0, -PLATE_T / 2],
                        rgba=COL_PLATE, contype=0, conaffinity=0)
-        mount.add_frame().attach_body(_arm_with_hand(side, hand).body("base"), f"{side}_", "")
+        mount.add_frame().attach_body(_arm_with_hand(side, hand, spec).body("base"), f"{side}_", "")
 
     # Wrist F/T: force+torque sensors at each flange (attachment_site) report the wrench
     # transmitted between the adapter+hand subtree and wrist_3, in the flange
@@ -462,14 +566,19 @@ INITIAL_VIEW = {
 
 
 def set_initial_pose(model: mujoco.MjModel, data: mujoco.MjData) -> None:
-    """Put both arms at the home pose with hands open, command the actuators to
-    hold it (so nothing sags under gravity), and place the props at their rest
-    poses. Set by joint/body name so it survives layout changes."""
+    """Put both arms at the home pose with hands open, set the arm motors to the
+    gravity torques of that pose (arm + hand) so it holds statically even without
+    URArmController, and place the props at their rest poses. Set by joint/body
+    name so it survives layout changes."""
     for prefix, home_pose in (("left_", LEFT_HOME_POSE), ("right_", RIGHT_HOME_POSE)):
         for joint, angle in zip(ARM_JOINTS, home_pose):
             data.qpos[model.joint(f"{prefix}{joint}_joint").qposadr[0]] = angle
-            data.ctrl[model.actuator(f"{prefix}{joint}").id] = angle
         set_hand(model, data, prefix[:-1], HAND_OPEN)
+    mujoco.mj_kinematics(model, data)
+    mujoco.mj_comPos(model, data)
+    for side in ("left", "right"):
+        data.ctrl[[model.actuator(f"{side}_{j}").id for j in ARM_JOINTS]] = \
+            arm_gravity(model, data, side)
 
     # free joint qpos is [x, y, z, qw, qx, qy, qz]
     if has_props(model):
@@ -558,7 +667,8 @@ def capture_state(data: mujoco.MjData, viewer) -> None:
 def build_scene(spawn_props: bool = False,
                 hand: str = DEFAULT_HAND) -> tuple[mujoco.MjModel, mujoco.MjData]:
     """Build the scene and return model + data initialized to the home pose, with
-    the position actuators commanded to hold it and forward kinematics evaluated."""
+    the arm motors set to its gravity torques and forward kinematics evaluated.
+    To move or hold the arms properly, step with URArmController (see main())."""
     model = build_model(spawn_props, hand)
     data = mujoco.MjData(model)
     set_initial_pose(model, data)
@@ -590,6 +700,15 @@ def export_mjcf(path: str, spawn_props: bool = False, hand: str = DEFAULT_HAND) 
                 and parent[el].tag in ("body", "worldbody")):
             q = model.body(el.get("name")).quat
             el.set("quat", " ".join(f"{a:.17g}" for a in q))
+        # Same for actuator gains: Wuji's kp/kv are 17-digit identified values,
+        # and finger contacts amplify the ~1e-6 rounding into visible divergence.
+        if el.tag == "general" and el.get("name"):
+            aid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, el.get("name"))
+            for attr, prm in (("gainprm", model.actuator_gainprm),
+                              ("biasprm", model.actuator_biasprm)):
+                if aid >= 0 and el.get(attr):
+                    n = len(el.get(attr).split())
+                    el.set(attr, " ".join(f"{a:.17g}" for a in prm[aid, :n]))
         file = el.get("file")
         if file and os.path.isabs(file):
             el.set("file", os.path.relpath(file, out_dir))
@@ -626,13 +745,15 @@ def main() -> None:
         print(f"wrote {args.export}")
         return
     model, data = build_scene(spawn_props=args.props, hand=args.hand)
+    arms = URArmController(model)
+    arms.reset(data)   # hold the home pose
 
     with mujoco.viewer.launch_passive(model, data) as viewer:
         apply_initial_view(viewer)
         viewer.sync()
         while viewer.is_running():
             step_start = time.time()
-            mujoco.mj_step(model, data)
+            arms.step(model, data)
             viewer.sync()
             dt = model.opt.timestep - (time.time() - step_start)
             if dt > 0:

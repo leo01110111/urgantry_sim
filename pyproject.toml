@@ -12,6 +12,13 @@ dependencies = [
 
 [project.optional-dependencies]
 viz = ["opencv-python"]
+# Real-arm access for sysid (record_real.py, goto_pose.py). ur_rtde is pinned to
+# 1.6.3: its directTorque(torque, friction_comp) is the call the arms were run
+# with; 1.6.6 replaced it with viscous/coulomb scales. 1.6.3 has wheels up to
+# Python 3.12, hence .python-version = 3.12.
+real = ["ur_rtde==1.6.3; python_version < '3.13'", "pyyaml"]
+# System identification fitting and plots (fit.py, synth.py).
+sysid = ["scipy", "matplotlib", "pyyaml"]
 
 [build-system]
 requires = ["setuptools>=68"]

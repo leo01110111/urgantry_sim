@@ -1,0 +1,39 @@
+# Real UR7e arms on the gantry: connection and follower-loop settings.
+# Everything the sysid tools need to talk to the arms lives here; nothing is read
+# from factr_teleop_ur7e at runtime. Values were copied from it on 2026-11-29
+# (python_utils/global_configs.py, factr_teleop/configs/ur7e_leader_{left,right}.yaml).
+
+arms:
+  left:
+    ip: 192.168.1.2        # direct link to the PC NIC (192.168.1.100/24)
+    ur_cap_port: 50002     # ExternalControl URCap "Custom port" on this arm
+  right:
+    ip: 192.168.2.2
+    ur_cap_port: 50003
+
+# Follower loop (same law as the FACTR follower; joint order shoulder_pan .. wrist_3):
+#   servo += clip(q_cmd - servo, +-max_joint_speed * dt)
+#   tau    = clip(kp (servo - q) - kd dq, +-tau_max)
+#   directTorque(tau, friction_comp)
+follower:
+  kp: [385.0, 200.0, 200.0, 80.0, 50.0, 96.0]
+  kd: [55.0, 30.0, 30.0, 9.0, 7.0, 7.0]
+  tau_max: [50.0, 50.0, 30.0, 12.0, 12.0, 12.0]
+  friction_comp: true
+  max_joint_speed: 0.5          # rad/s, servo-target rate limit
+  command_hz: 500.0             # directTorque every robot cycle
+  rtde_frequency: 500.0         # RTDEControlInterface frequency (e-Series default)
+  watchdog_min_frequency: 100.0 # controller stops the arm if commands stop
+
+# Named joint poses (rad). The FACTR initial_match_joint_pos no longer matches
+# the gantry setup, so none of its poses are used.
+#   initial:  the arm's start pose for sysid (record_real.py / goto_pose.py default).
+#             Read from the real arm with `goto_pose.py --print-current`.
+#   home_sim: the gantry sim's home (build_urgantry.LEFT/RIGHT_HOME_POSE); it assumes
+#             the real mounting and joint zeros match the sim.
+poses:
+  left:
+    home_sim: [1.7002, -1.5626, 1.6061, -0.0435, 1.7002, 0.7908]
+  right:
+    initial: [-0.2714, -2.1168, -1.4717, -0.2556, 0.6021, 0.2010]   # read 2026-11-29
+    home_sim: [-0.1294, -1.5789, -1.6061, -3.0981, -1.7002, -0.7908]

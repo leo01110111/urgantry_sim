@@ -1,5 +1,6 @@
 <mujoco model="urgantry_sharpa">
   <compiler angle="radian" />
+  <option impratio="10" cone="elliptic" />
   <size nkey="3" />
   <statistic extent="1.5" />
   <visual>
@@ -8,20 +9,19 @@
   </visual>
   <default>
     <default class="left_main">
-      <default class="left_ur5e">
+      <default class="left_ur7e">
         <material shininess="0.25" />
         <joint range="-6.28319 6.28319" armature="1.915" axis="0 1 0" />
         <site size="0.001 0.005 0.005" group="4" rgba="0.5 0.5 0.5 0.3" />
-        <general ctrlrange="-6.2831 6.2831" forcerange="-150 150" biastype="affine" gainprm="2000" biasprm="0 -2000 -400" />
+        <general ctrlrange="-150 150" forcerange="-150 150" />
         <default class="left_size3">
           <default class="left_size3_limited">
             <joint range="-2.7925 2.7925" />
-            <general ctrlrange="-2.7925 2.7925" />
           </default>
         </default>
         <default class="left_size1">
           <joint armature="0.212" />
-          <general forcerange="-28 28" gainprm="500" biasprm="0 -500 -100" />
+          <general ctrlrange="-28 28" forcerange="-28 28" />
         </default>
         <default class="left_visual">
           <geom type="mesh" contype="0" conaffinity="0" group="2" />
@@ -68,20 +68,19 @@
       </default>
     </default>
     <default class="right_main">
-      <default class="right_ur5e">
+      <default class="right_ur7e">
         <material shininess="0.25" />
         <joint range="-6.28319 6.28319" armature="1.915" axis="0 1 0" />
         <site size="0.001 0.005 0.005" group="4" rgba="0.5 0.5 0.5 0.3" />
-        <general ctrlrange="-6.2831 6.2831" forcerange="-150 150" biastype="affine" gainprm="2000" biasprm="0 -2000 -400" />
+        <general ctrlrange="-150 150" forcerange="-150 150" />
         <default class="right_size3">
           <default class="right_size3_limited">
             <joint range="-2.7925 2.7925" />
-            <general ctrlrange="-2.7925 2.7925" />
           </default>
         </default>
         <default class="right_size1">
           <joint armature="0.212" />
-          <general forcerange="-28 28" gainprm="500" biasprm="0 -500 -100" />
+          <general ctrlrange="-28 28" forcerange="-28 28" />
         </default>
         <default class="right_visual">
           <geom type="mesh" contype="0" conaffinity="0" group="2" />
@@ -130,45 +129,45 @@
   </default>
   <asset>
     <texture type="skybox" colorspace="auto" name="skybox" builtin="flat" rgb1="0.8 0.8 0.78" rgb2="0.8 0.8 0.78" width="512" height="3072" />
-    <texture type="2d" colorspace="linear" name="carpet" file="urgantry_sim/universal_robots_ur5e/assets/carpet.png" />
+    <texture type="2d" colorspace="linear" name="carpet" file="urgantry_sim/universal_robots_ur7e/assets/carpet.png" />
     <texture type="2d" colorspace="auto" name="board_plastic" builtin="flat" mark="random" rgb1="0 0 0" rgb2="0 0 0" markrgb="0.03 0.03 0.03" random="0.02" width="512" height="512" />
     <texture type="2d" colorspace="auto" name="cardboard" builtin="flat" mark="random" rgb1="0.72 0.53 0.34" rgb2="0.72 0.53 0.34" markrgb="0.55 0.38 0.22" random="0.08" width="256" height="256" />
     <material name="grid" texture="carpet" texrepeat="10 10" texuniform="true" />
     <material name="wallpaper" reflectance="0.05" rgba="0.96 0.96 0.94 1" />
     <material name="board_plastic" texture="board_plastic" texrepeat="4 4" texuniform="true" specular="0.9" shininess="0.9" reflectance="0.2" />
     <material name="cardboard" texture="cardboard" texrepeat="2 2" texuniform="true" specular="0.05" shininess="0.05" />
-    <material name="left_black" class="left_ur5e" rgba="0.033 0.033 0.033 1" />
-    <material name="left_jointgray" class="left_ur5e" rgba="0.278 0.278 0.278 1" />
-    <material name="left_linkgray" class="left_ur5e" rgba="0.82 0.82 0.82 1" />
-    <material name="left_urblue" class="left_ur5e" rgba="0.49 0.678 0.8 1" />
+    <material name="left_black" class="left_ur7e" rgba="0.033 0.033 0.033 1" />
+    <material name="left_jointgray" class="left_ur7e" rgba="0.278 0.278 0.278 1" />
+    <material name="left_linkgray" class="left_ur7e" rgba="0.82 0.82 0.82 1" />
+    <material name="left_urblue" class="left_ur7e" rgba="0.49 0.678 0.8 1" />
     <material name="left_hand_silver" rgba="0.79 0.82 0.93 1" />
     <material name="left_hand_green" rgba="0.2 1 0.2 1" />
-    <material name="right_black" class="right_ur5e" rgba="0.033 0.033 0.033 1" />
-    <material name="right_jointgray" class="right_ur5e" rgba="0.278 0.278 0.278 1" />
-    <material name="right_linkgray" class="right_ur5e" rgba="0.82 0.82 0.82 1" />
-    <material name="right_urblue" class="right_ur5e" rgba="0.49 0.678 0.8 1" />
+    <material name="right_black" class="right_ur7e" rgba="0.033 0.033 0.033 1" />
+    <material name="right_jointgray" class="right_ur7e" rgba="0.278 0.278 0.278 1" />
+    <material name="right_linkgray" class="right_ur7e" rgba="0.82 0.82 0.82 1" />
+    <material name="right_urblue" class="right_ur7e" rgba="0.49 0.678 0.8 1" />
     <material name="right_hand_silver" rgba="0.79 0.82 0.93 1" />
     <material name="right_hand_green" rgba="0.2 1 0.2 1" />
-    <mesh name="left_base_0" file="urgantry_sim/universal_robots_ur5e/assets/base_0.obj" />
-    <mesh name="left_base_1" file="urgantry_sim/universal_robots_ur5e/assets/base_1.obj" />
-    <mesh name="left_shoulder_0" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_0.obj" />
-    <mesh name="left_shoulder_1" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_1.obj" />
-    <mesh name="left_shoulder_2" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_2.obj" />
-    <mesh name="left_upperarm_0" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_0.obj" />
-    <mesh name="left_upperarm_1" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_1.obj" />
-    <mesh name="left_upperarm_2" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_2.obj" />
-    <mesh name="left_upperarm_3" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_3.obj" />
-    <mesh name="left_forearm_0" file="urgantry_sim/universal_robots_ur5e/assets/forearm_0.obj" />
-    <mesh name="left_forearm_1" file="urgantry_sim/universal_robots_ur5e/assets/forearm_1.obj" />
-    <mesh name="left_forearm_2" file="urgantry_sim/universal_robots_ur5e/assets/forearm_2.obj" />
-    <mesh name="left_forearm_3" file="urgantry_sim/universal_robots_ur5e/assets/forearm_3.obj" />
-    <mesh name="left_wrist1_0" file="urgantry_sim/universal_robots_ur5e/assets/wrist1_0.obj" />
-    <mesh name="left_wrist1_1" file="urgantry_sim/universal_robots_ur5e/assets/wrist1_1.obj" />
-    <mesh name="left_wrist1_2" file="urgantry_sim/universal_robots_ur5e/assets/wrist1_2.obj" />
-    <mesh name="left_wrist2_0" file="urgantry_sim/universal_robots_ur5e/assets/wrist2_0.obj" />
-    <mesh name="left_wrist2_1" file="urgantry_sim/universal_robots_ur5e/assets/wrist2_1.obj" />
-    <mesh name="left_wrist2_2" file="urgantry_sim/universal_robots_ur5e/assets/wrist2_2.obj" />
-    <mesh name="left_wrist3" file="urgantry_sim/universal_robots_ur5e/assets/wrist3.obj" />
+    <mesh name="left_base_0" file="urgantry_sim/universal_robots_ur7e/assets/base_0.obj" />
+    <mesh name="left_base_1" file="urgantry_sim/universal_robots_ur7e/assets/base_1.obj" />
+    <mesh name="left_shoulder_0" file="urgantry_sim/universal_robots_ur7e/assets/shoulder_0.obj" />
+    <mesh name="left_shoulder_1" file="urgantry_sim/universal_robots_ur7e/assets/shoulder_1.obj" />
+    <mesh name="left_shoulder_2" file="urgantry_sim/universal_robots_ur7e/assets/shoulder_2.obj" />
+    <mesh name="left_upperarm_0" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_0.obj" />
+    <mesh name="left_upperarm_1" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_1.obj" />
+    <mesh name="left_upperarm_2" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_2.obj" />
+    <mesh name="left_upperarm_3" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_3.obj" />
+    <mesh name="left_forearm_0" file="urgantry_sim/universal_robots_ur7e/assets/forearm_0.obj" />
+    <mesh name="left_forearm_1" file="urgantry_sim/universal_robots_ur7e/assets/forearm_1.obj" />
+    <mesh name="left_forearm_2" file="urgantry_sim/universal_robots_ur7e/assets/forearm_2.obj" />
+    <mesh name="left_forearm_3" file="urgantry_sim/universal_robots_ur7e/assets/forearm_3.obj" />
+    <mesh name="left_wrist1_0" file="urgantry_sim/universal_robots_ur7e/assets/wrist1_0.obj" />
+    <mesh name="left_wrist1_1" file="urgantry_sim/universal_robots_ur7e/assets/wrist1_1.obj" />
+    <mesh name="left_wrist1_2" file="urgantry_sim/universal_robots_ur7e/assets/wrist1_2.obj" />
+    <mesh name="left_wrist2_0" file="urgantry_sim/universal_robots_ur7e/assets/wrist2_0.obj" />
+    <mesh name="left_wrist2_1" file="urgantry_sim/universal_robots_ur7e/assets/wrist2_1.obj" />
+    <mesh name="left_wrist2_2" file="urgantry_sim/universal_robots_ur7e/assets/wrist2_2.obj" />
+    <mesh name="left_wrist3" file="urgantry_sim/universal_robots_ur7e/assets/wrist3.obj" />
     <mesh name="left_hand_left_hand_C_MC_visual" file="urgantry_sim/sharpa_wave/assets/left/left_hand_C_MC_visual.STL" />
     <mesh name="left_hand_left_hand_C_MC" file="urgantry_sim/sharpa_wave/assets/left/left_hand_C_MC.STL" />
     <mesh name="left_hand_left_thumb_CMC_VL" file="urgantry_sim/sharpa_wave/assets/left/left_thumb_CMC_VL.STL" />
@@ -223,26 +222,26 @@
     <mesh name="left_hand_palm029" file="urgantry_sim/sharpa_wave/assets/left/palm/palm029.obj" />
     <mesh name="left_hand_palm030" file="urgantry_sim/sharpa_wave/assets/left/palm/palm030.obj" />
     <mesh name="left_hand_palm031" file="urgantry_sim/sharpa_wave/assets/left/palm/palm031.obj" />
-    <mesh name="right_base_0" file="urgantry_sim/universal_robots_ur5e/assets/base_0.obj" />
-    <mesh name="right_base_1" file="urgantry_sim/universal_robots_ur5e/assets/base_1.obj" />
-    <mesh name="right_shoulder_0" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_0.obj" />
-    <mesh name="right_shoulder_1" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_1.obj" />
-    <mesh name="right_shoulder_2" file="urgantry_sim/universal_robots_ur5e/assets/shoulder_2.obj" />
-    <mesh name="right_upperarm_0" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_0.obj" />
-    <mesh name="right_upperarm_1" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_1.obj" />
-    <mesh name="right_upperarm_2" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_2.obj" />
-    <mesh name="right_upperarm_3" file="urgantry_sim/universal_robots_ur5e/assets/upperarm_3.obj" />
-    <mesh name="right_forearm_0" file="urgantry_sim/universal_robots_ur5e/assets/forearm_0.obj" />
-    <mesh name="right_forearm_1" file="urgantry_sim/universal_robots_ur5e/assets/forearm_1.obj" />
-    <mesh name="right_forearm_2" file="urgantry_sim/universal_robots_ur5e/assets/forearm_2.obj" />
-    <mesh name="right_forearm_3" file="urgantry_sim/universal_robots_ur5e/assets/forearm_3.obj" />
-    <mesh name="right_wrist1_0" file="urgantry_sim/universal_robots_ur5e/assets/wrist1_0.obj" />
-    <mesh name="right_wrist1_1" file="urgantry_sim/universal_robots_ur5e/assets/wrist1_1.obj" />
-    <mesh name="right_wrist1_2" file="urgantry_sim/universal_robots_ur5e/assets/wrist1_2.obj" />
-    <mesh name="right_wrist2_0" file="urgantry_sim/universal_robots_ur5e/assets/wrist2_0.obj" />
-    <mesh name="right_wrist2_1" file="urgantry_sim/universal_robots_ur5e/assets/wrist2_1.obj" />
-    <mesh name="right_wrist2_2" file="urgantry_sim/universal_robots_ur5e/assets/wrist2_2.obj" />
-    <mesh name="right_wrist3" file="urgantry_sim/universal_robots_ur5e/assets/wrist3.obj" />
+    <mesh name="right_base_0" file="urgantry_sim/universal_robots_ur7e/assets/base_0.obj" />
+    <mesh name="right_base_1" file="urgantry_sim/universal_robots_ur7e/assets/base_1.obj" />
+    <mesh name="right_shoulder_0" file="urgantry_sim/universal_robots_ur7e/assets/shoulder_0.obj" />
+    <mesh name="right_shoulder_1" file="urgantry_sim/universal_robots_ur7e/assets/shoulder_1.obj" />
+    <mesh name="right_shoulder_2" file="urgantry_sim/universal_robots_ur7e/assets/shoulder_2.obj" />
+    <mesh name="right_upperarm_0" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_0.obj" />
+    <mesh name="right_upperarm_1" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_1.obj" />
+    <mesh name="right_upperarm_2" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_2.obj" />
+    <mesh name="right_upperarm_3" file="urgantry_sim/universal_robots_ur7e/assets/upperarm_3.obj" />
+    <mesh name="right_forearm_0" file="urgantry_sim/universal_robots_ur7e/assets/forearm_0.obj" />
+    <mesh name="right_forearm_1" file="urgantry_sim/universal_robots_ur7e/assets/forearm_1.obj" />
+    <mesh name="right_forearm_2" file="urgantry_sim/universal_robots_ur7e/assets/forearm_2.obj" />
+    <mesh name="right_forearm_3" file="urgantry_sim/universal_robots_ur7e/assets/forearm_3.obj" />
+    <mesh name="right_wrist1_0" file="urgantry_sim/universal_robots_ur7e/assets/wrist1_0.obj" />
+    <mesh name="right_wrist1_1" file="urgantry_sim/universal_robots_ur7e/assets/wrist1_1.obj" />
+    <mesh name="right_wrist1_2" file="urgantry_sim/universal_robots_ur7e/assets/wrist1_2.obj" />
+    <mesh name="right_wrist2_0" file="urgantry_sim/universal_robots_ur7e/assets/wrist2_0.obj" />
+    <mesh name="right_wrist2_1" file="urgantry_sim/universal_robots_ur7e/assets/wrist2_1.obj" />
+    <mesh name="right_wrist2_2" file="urgantry_sim/universal_robots_ur7e/assets/wrist2_2.obj" />
+    <mesh name="right_wrist3" file="urgantry_sim/universal_robots_ur7e/assets/wrist3.obj" />
     <mesh name="right_hand_right_hand_C_MC_visual" content_type="model/stl" file="urgantry_sim/sharpa_wave/assets/right/right_hand_C_MC_visual.STL" />
     <mesh name="right_hand_right_hand_C_MC" content_type="model/stl" file="urgantry_sim/sharpa_wave/assets/right/right_hand_C_MC.STL" />
     <mesh name="right_hand_right_thumb_CMC_VL" content_type="model/stl" file="urgantry_sim/sharpa_wave/assets/right/right_thumb_CMC_VL.STL" />
@@ -318,7 +317,7 @@
     <light pos="0 0 4" diffuse="0.35 0.35 0.35" type="directional" />
     <body name="left_robot_mount" pos="-0.16878 -0.3825 1.495" quat="5.6571305614385013e-17 0.92387953251128674 2.3432602026631493e-17 -0.38268343236508978">
       <geom name="plate_left" size="0.075 0.075 0.003" pos="0 0 -0.003" type="box" contype="0" conaffinity="0" rgba="0.2 0.42 0.78 1" />
-      <body name="left_base" childclass="left_ur5e" quat="0 0 0 -1">
+      <body name="left_base" childclass="left_ur7e" quat="0 0 0 -1">
         <inertial pos="0 0 0" mass="4" diaginertia="0.00443333 0.00443333 0.0072" />
         <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_black" mesh="left_base_0" />
         <geom class="left_visual" pos="0 0 0" quat="1 0 0 0" material="left_jointgray" mesh="left_base_1" />
@@ -558,9 +557,9 @@
         </body>
       </body>
     </body>
-    <body name="right_robot_mount" pos="0.16878 -0.3825 1.495" quat="5.6571305614385013e-17 0.92387953251128674 -2.3432602026631493e-17 0.38268343236508978">
+    <body name="right_robot_mount" pos="0.16878 -0.3825 1.495" quat="0.27059805007309851 0.65328148243818829 0.65328148243818818 0.27059805007309845">
       <geom name="plate_right" size="0.075 0.075 0.003" pos="0 0 -0.003" type="box" contype="0" conaffinity="0" rgba="0.2 0.42 0.78 1" />
-      <body name="right_base" childclass="right_ur5e" quat="0 0 0 -1">
+      <body name="right_base" childclass="right_ur7e" quat="0 0 0 -1">
         <inertial pos="0 0 0" mass="4" diaginertia="0.00443333 0.00443333 0.0072" />
         <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_black" mesh="right_base_0" />
         <geom class="right_visual" pos="0 0 0" quat="1 0 0 0" material="right_jointgray" mesh="right_base_1" />
@@ -866,56 +865,56 @@
     <general name="left_wrist_1" class="left_size1" joint="left_wrist_1_joint" />
     <general name="left_wrist_2" class="left_size1" joint="left_wrist_2_joint" />
     <general name="left_wrist_3" class="left_size1" joint="left_wrist_3_joint" />
-    <general name="left_hand_thumb_CMC_FE" class="left_hand_sharpa" joint="left_hand_thumb_CMC_FE" ctrlrange="-0.1745 1.9199" gainprm="6.95" biasprm="0 -6.95 0.9" />
-    <general name="left_hand_thumb_CMC_AA" class="left_hand_sharpa" joint="left_hand_thumb_CMC_AA" ctrlrange="-0.3491 0.3491" gainprm="13.2" biasprm="0 -13.2 0.9" />
-    <general name="left_hand_thumb_MCP_FE" class="left_hand_sharpa" joint="left_hand_thumb_MCP_FE" ctrlrange="-0.5236 1.3963" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="left_hand_thumb_MCP_AA" class="left_hand_sharpa" joint="left_hand_thumb_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="left_hand_thumb_IP" class="left_hand_sharpa" joint="left_hand_thumb_IP" ctrlrange="0 1.7453" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_index_MCP_FE" class="left_hand_sharpa" joint="left_hand_index_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="left_hand_index_MCP_AA" class="left_hand_sharpa" joint="left_hand_index_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="left_hand_index_PIP" class="left_hand_sharpa" joint="left_hand_index_PIP" ctrlrange="0 1.7453" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_index_DIP" class="left_hand_sharpa" joint="left_hand_index_DIP" ctrlrange="0 1.3963" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_middle_MCP_FE" class="left_hand_sharpa" joint="left_hand_middle_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="left_hand_middle_MCP_AA" class="left_hand_sharpa" joint="left_hand_middle_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="left_hand_middle_PIP" class="left_hand_sharpa" joint="left_hand_middle_PIP" ctrlrange="0 1.7453" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_middle_DIP" class="left_hand_sharpa" joint="left_hand_middle_DIP" ctrlrange="0 1.3963" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_ring_MCP_FE" class="left_hand_sharpa" joint="left_hand_ring_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="left_hand_ring_MCP_AA" class="left_hand_sharpa" joint="left_hand_ring_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="left_hand_ring_PIP" class="left_hand_sharpa" joint="left_hand_ring_PIP" ctrlrange="0 1.7453" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_ring_DIP" class="left_hand_sharpa" joint="left_hand_ring_DIP" ctrlrange="0 1.3963" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_pinky_CMC" class="left_hand_sharpa" joint="left_hand_pinky_CMC" ctrlrange="0 0.2618" gainprm="1.38" biasprm="0 -1.38 0.9" />
-    <general name="left_hand_pinky_MCP_FE" class="left_hand_sharpa" joint="left_hand_pinky_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="left_hand_pinky_MCP_AA" class="left_hand_sharpa" joint="left_hand_pinky_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="left_hand_pinky_PIP" class="left_hand_sharpa" joint="left_hand_pinky_PIP" ctrlrange="0 1.7453" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="left_hand_pinky_DIP" class="left_hand_sharpa" joint="left_hand_pinky_DIP" ctrlrange="0 1.3963" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="left_hand_thumb_CMC_FE" class="left_hand_sharpa" joint="left_hand_thumb_CMC_FE" ctrlrange="-0.1745 1.9199" gainprm="6.9500000000000002" biasprm="0 -6.9500000000000002 -0.28372447946334606" />
+    <general name="left_hand_thumb_CMC_AA" class="left_hand_sharpa" joint="left_hand_thumb_CMC_AA" ctrlrange="-0.3491 0.3491" gainprm="13.199999999999999" biasprm="0 -13.199999999999999 -0.4027341993510703" />
+    <general name="left_hand_thumb_MCP_FE" class="left_hand_sharpa" joint="left_hand_thumb_MCP_FE" ctrlrange="-0.5236 1.3963" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.2036765109964887" />
+    <general name="left_hand_thumb_MCP_AA" class="left_hand_sharpa" joint="left_hand_thumb_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24022300859755075" />
+    <general name="left_hand_thumb_IP" class="left_hand_sharpa" joint="left_hand_thumb_IP" ctrlrange="0 1.7453" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.041888817546786784" />
+    <general name="left_hand_index_MCP_FE" class="left_hand_sharpa" joint="left_hand_index_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20767593469856094" />
+    <general name="left_hand_index_MCP_AA" class="left_hand_sharpa" joint="left_hand_index_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24503323471933716" />
+    <general name="left_hand_index_PIP" class="left_hand_sharpa" joint="left_hand_index_PIP" ctrlrange="0 1.7453" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042297906452179151" />
+    <general name="left_hand_index_DIP" class="left_hand_sharpa" joint="left_hand_index_DIP" ctrlrange="0 1.3963" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039507018727649" />
+    <general name="left_hand_middle_MCP_FE" class="left_hand_sharpa" joint="left_hand_middle_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20767917355978024" />
+    <general name="left_hand_middle_MCP_AA" class="left_hand_sharpa" joint="left_hand_middle_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24503313710599994" />
+    <general name="left_hand_middle_PIP" class="left_hand_sharpa" joint="left_hand_middle_PIP" ctrlrange="0 1.7453" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042297959447709088" />
+    <general name="left_hand_middle_DIP" class="left_hand_sharpa" joint="left_hand_middle_DIP" ctrlrange="0 1.3963" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039507929218158" />
+    <general name="left_hand_ring_MCP_FE" class="left_hand_sharpa" joint="left_hand_ring_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20768543227850833" />
+    <general name="left_hand_ring_MCP_AA" class="left_hand_sharpa" joint="left_hand_ring_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24503328118388579" />
+    <general name="left_hand_ring_PIP" class="left_hand_sharpa" joint="left_hand_ring_PIP" ctrlrange="0 1.7453" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042298083121029562" />
+    <general name="left_hand_ring_DIP" class="left_hand_sharpa" joint="left_hand_ring_DIP" ctrlrange="0 1.3963" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039510537561318" />
+    <general name="left_hand_pinky_CMC" class="left_hand_sharpa" joint="left_hand_pinky_CMC" ctrlrange="0 0.2618" gainprm="1.3799999999999999" biasprm="0 -1.3799999999999999 -0.028623913052507968" />
+    <general name="left_hand_pinky_MCP_FE" class="left_hand_sharpa" joint="left_hand_pinky_MCP_FE" ctrlrange="-0.174533 1.5708" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20765824839881603" />
+    <general name="left_hand_pinky_MCP_AA" class="left_hand_sharpa" joint="left_hand_pinky_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24489483014684241" />
+    <general name="left_hand_pinky_PIP" class="left_hand_sharpa" joint="left_hand_pinky_PIP" ctrlrange="0 1.7453" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042297592064523208" />
+    <general name="left_hand_pinky_DIP" class="left_hand_sharpa" joint="left_hand_pinky_DIP" ctrlrange="0 1.3963" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039502010764854" />
     <general name="right_shoulder_pan" class="right_size3" joint="right_shoulder_pan_joint" />
     <general name="right_shoulder_lift" class="right_size3" joint="right_shoulder_lift_joint" />
     <general name="right_elbow" class="right_size3_limited" joint="right_elbow_joint" />
     <general name="right_wrist_1" class="right_size1" joint="right_wrist_1_joint" />
     <general name="right_wrist_2" class="right_size1" joint="right_wrist_2_joint" />
     <general name="right_wrist_3" class="right_size1" joint="right_wrist_3_joint" />
-    <general name="right_hand_thumb_CMC_FE" class="right_hand_sharpa" joint="right_hand_thumb_CMC_FE" ctrlrange="-1.9199 0.1745" gainprm="6.95" biasprm="0 -6.95 0.9" />
-    <general name="right_hand_thumb_CMC_AA" class="right_hand_sharpa" joint="right_hand_thumb_CMC_AA" ctrlrange="-0.3491 0.3491" gainprm="13.2" biasprm="0 -13.2 0.9" />
-    <general name="right_hand_thumb_MCP_FE" class="right_hand_sharpa" joint="right_hand_thumb_MCP_FE" ctrlrange="-1.3963 0.5236" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="right_hand_thumb_MCP_AA" class="right_hand_sharpa" joint="right_hand_thumb_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="right_hand_thumb_IP" class="right_hand_sharpa" joint="right_hand_thumb_IP" ctrlrange="-1.7453 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_index_MCP_FE" class="right_hand_sharpa" joint="right_hand_index_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="right_hand_index_MCP_AA" class="right_hand_sharpa" joint="right_hand_index_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="right_hand_index_PIP" class="right_hand_sharpa" joint="right_hand_index_PIP" ctrlrange="-1.7453 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_index_DIP" class="right_hand_sharpa" joint="right_hand_index_DIP" ctrlrange="-1.3963 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_middle_MCP_FE" class="right_hand_sharpa" joint="right_hand_middle_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="right_hand_middle_MCP_AA" class="right_hand_sharpa" joint="right_hand_middle_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="right_hand_middle_PIP" class="right_hand_sharpa" joint="right_hand_middle_PIP" ctrlrange="-1.7453 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_middle_DIP" class="right_hand_sharpa" joint="right_hand_middle_DIP" ctrlrange="-1.3963 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_ring_MCP_FE" class="right_hand_sharpa" joint="right_hand_ring_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="right_hand_ring_MCP_AA" class="right_hand_sharpa" joint="right_hand_ring_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="right_hand_ring_PIP" class="right_hand_sharpa" joint="right_hand_ring_PIP" ctrlrange="-1.7453 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_ring_DIP" class="right_hand_sharpa" joint="right_hand_ring_DIP" ctrlrange="-1.3963 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_pinky_CMC" class="right_hand_sharpa" joint="right_hand_pinky_CMC" ctrlrange="-0.2618 0" gainprm="1.38" biasprm="0 -1.38 0.9" />
-    <general name="right_hand_pinky_MCP_FE" class="right_hand_sharpa" joint="right_hand_pinky_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.76" biasprm="0 -4.76 0.9" />
-    <general name="right_hand_pinky_MCP_AA" class="right_hand_sharpa" joint="right_hand_pinky_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.62" biasprm="0 -6.62 0.9" />
-    <general name="right_hand_pinky_PIP" class="right_hand_sharpa" joint="right_hand_pinky_PIP" ctrlrange="-1.7453 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
-    <general name="right_hand_pinky_DIP" class="right_hand_sharpa" joint="right_hand_pinky_DIP" ctrlrange="-1.3963 0" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_hand_thumb_CMC_FE" class="right_hand_sharpa" joint="right_hand_thumb_CMC_FE" ctrlrange="-1.9199 0.1745" gainprm="6.9500000000000002" biasprm="0 -6.9500000000000002 -0.28371776409078175" />
+    <general name="right_hand_thumb_CMC_AA" class="right_hand_sharpa" joint="right_hand_thumb_CMC_AA" ctrlrange="-0.3491 0.3491" gainprm="13.199999999999999" biasprm="0 -13.199999999999999 -0.40270956087744036" />
+    <general name="right_hand_thumb_MCP_FE" class="right_hand_sharpa" joint="right_hand_thumb_MCP_FE" ctrlrange="-1.3963 0.5236" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20367630654595048" />
+    <general name="right_hand_thumb_MCP_AA" class="right_hand_sharpa" joint="right_hand_thumb_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.2402229294778977" />
+    <general name="right_hand_thumb_IP" class="right_hand_sharpa" joint="right_hand_thumb_IP" ctrlrange="-1.7453 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.041888818730946888" />
+    <general name="right_hand_index_MCP_FE" class="right_hand_sharpa" joint="right_hand_index_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20767595599607983" />
+    <general name="right_hand_index_MCP_AA" class="right_hand_sharpa" joint="right_hand_index_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.2450331694337704" />
+    <general name="right_hand_index_PIP" class="right_hand_sharpa" joint="right_hand_index_PIP" ctrlrange="-1.7453 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042297965886347384" />
+    <general name="right_hand_index_DIP" class="right_hand_sharpa" joint="right_hand_index_DIP" ctrlrange="-1.3963 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039510487828232" />
+    <general name="right_hand_middle_MCP_FE" class="right_hand_sharpa" joint="right_hand_middle_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20767920356436012" />
+    <general name="right_hand_middle_MCP_AA" class="right_hand_sharpa" joint="right_hand_middle_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24503326415873233" />
+    <general name="right_hand_middle_PIP" class="right_hand_sharpa" joint="right_hand_middle_PIP" ctrlrange="-1.7453 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042298020707318931" />
+    <general name="right_hand_middle_DIP" class="right_hand_sharpa" joint="right_hand_middle_DIP" ctrlrange="-1.3963 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039511495293794" />
+    <general name="right_hand_ring_MCP_FE" class="right_hand_sharpa" joint="right_hand_ring_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20768547049658503" />
+    <general name="right_hand_ring_MCP_AA" class="right_hand_sharpa" joint="right_hand_ring_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24503311988012008" />
+    <general name="right_hand_ring_PIP" class="right_hand_sharpa" joint="right_hand_ring_PIP" ctrlrange="-1.7453 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.042298144977558738" />
+    <general name="right_hand_ring_DIP" class="right_hand_sharpa" joint="right_hand_ring_DIP" ctrlrange="-1.3963 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039514129291925" />
+    <general name="right_hand_pinky_CMC" class="right_hand_sharpa" joint="right_hand_pinky_CMC" ctrlrange="-0.2618 0" gainprm="1.3799999999999999" biasprm="0 -1.3799999999999999 -0.028621234371372137" />
+    <general name="right_hand_pinky_MCP_FE" class="right_hand_sharpa" joint="right_hand_pinky_MCP_FE" ctrlrange="-1.5708 0.174533" gainprm="4.7599999999999998" biasprm="0 -4.7599999999999998 -0.20765862482530822" />
+    <general name="right_hand_pinky_MCP_AA" class="right_hand_sharpa" joint="right_hand_pinky_MCP_AA" ctrlrange="-0.3491 0.3491" gainprm="6.6200000000000001" biasprm="0 -6.6200000000000001 -0.24489462195444314" />
+    <general name="right_hand_pinky_PIP" class="right_hand_sharpa" joint="right_hand_pinky_PIP" ctrlrange="-1.7453 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.04229765834692914" />
+    <general name="right_hand_pinky_DIP" class="right_hand_sharpa" joint="right_hand_pinky_DIP" ctrlrange="-1.3963 0" gainprm="0.90000000000000002" biasprm="0 -0.90000000000000002 -0.035039505635777568" />
   </actuator>
   <sensor>
     <force site="left_ft_site" name="left_ft_force" />
@@ -924,8 +923,8 @@
     <torque site="right_ft_site" name="right_ft_torque" />
   </sensor>
   <keyframe>
-    <key name="left_home" qpos="-1.5708 -1.5708 1.5708 -1.5708 -1.5708 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="-1.5708 -1.5708 1.5708 -1.5708 -1.5708 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
-    <key name="right_home" qpos="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5708 -1.5708 1.5708 -1.5708 -1.5708 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5708 -1.5708 1.5708 -1.5708 -1.5708 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
-    <key name="home" qpos="1.7002 -1.5626 1.6061 -0.0435 1.7002 0.7908 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7002 -1.5789 -1.6061 -3.0981 -1.7002 -0.7908 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="1.7002 -1.5626 1.6061 -0.0435 1.7002 0.7908 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7002 -1.5789 -1.6061 -3.0981 -1.7002 -0.7908 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
+    <key name="left_home" qpos="-1.5708 -1.5708 1.5708 -1.5708 -1.5708 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="0 -20.31 -20.27 -1.84 0.003265 5.261e-09 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
+    <key name="right_home" qpos="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5708 -1.5708 1.5708 -1.5708 -1.5708 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -20.31 -20.27 -1.84 0.003265 5.261e-09 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
+    <key name="home" qpos="1.7002 -1.5626 1.6061 -0.0435 1.7002 0.7908 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.1294 -1.5789 -1.6061 -3.0981 -1.7002 -0.7908 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="-18.1348 15.7661 19.8034 2.60656 2.30791 -0.109074 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 18.0736 -15.7021 -19.7984 -2.60339 -2.30793 0.109066 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
   </keyframe>
 </mujoco>

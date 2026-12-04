@@ -35,6 +35,7 @@ try:
         build_model, set_initial_pose, block_height, pick_success, BLOCK_REST_Z,
         apply_initial_view, DEFAULT_HAND,
     )
+    from .ur_controller import URArmController, ARM_JOINTS, SIDES
 except ImportError:
     # Dev/script form: run directly from inside urgantry_sim/ (e.g. `python
     # test_env.py`), where this file has no parent package and urgantry_sim/ is
@@ -43,6 +44,7 @@ except ImportError:
         build_model, set_initial_pose, block_height, pick_success, BLOCK_REST_Z,
         apply_initial_view, DEFAULT_HAND,
     )
+    from ur_controller import URArmController, ARM_JOINTS, SIDES
 
 
 class SimGantryUR7eEnv(gym.Env):
@@ -54,10 +56,14 @@ class SimGantryUR7eEnv(gym.Env):
     spawn_props=False (default) builds the bare scene (no block, no cardboard tray); reward
     is then always 0 and the episode only ends by truncation.
 
-    Action: nu actuator targets (left arm, left hand, right arm, right hand).
-    With normalized_actions=True the action space is Box(-1, 1) (OGPO style)
-    mapped onto each actuator's ctrlrange; otherwise raw ctrlrange (all joints in
-    radians; all-zero hand ctrl is the flat open hand).
+    Action: nu joint-position targets in actuator order (left arm, left hand,
+    right arm, right hand), all in radians; all-zero hand targets are the flat
+    open hand. With normalized_actions=True the action space is Box(-1, 1) (OGPO
+    style) mapped onto each target's range; otherwise the raw ranges. Hand
+    targets go straight to the hands' position actuators. Arm targets go to
+    URArmController (ur_controller.py), a copy of the real FACTR follower loop
+    (500 Hz, targets rate-limited to 0.5 rad/s, joint PD, plus the gravity and
+    friction compensation the UR controller adds) driving the arms' torque motors.
 
     Observation: {'state': (nu,) actuator joint positions,
                   'image': (H, W, 3) uint8 — the top1 camera}.
@@ -100,6 +106,13 @@ class SimGantryUR7eEnv(gym.Env):
         # Control runs slower than physics: step() advances n_substeps physics
         # ticks so one env step == one control tick at control_hz.
         self.n_substeps = max(1, round((1.0 / control_hz) / self.model.opt.timestep))
+        self.arms = URArmController(self.model)
+        # Action slots that are arm joint targets (the rest are hand ctrl).
+        self._arm_slots = {side: np.array([self.model.actuator(f"{side}_{j}").id for j in ARM_JOINTS])
+                           for side in SIDES}
+        self._is_arm = np.zeros(self.model.nu, dtype=bool)
+        for ids in self._arm_slots.values():
+            self._is_arm[ids] = True
         self._step_count = 0
 
         self._renderer = mujoco.Renderer(self.model, height=image_size, width=image_size)
@@ -110,8 +123,14 @@ class SimGantryUR7eEnv(gym.Env):
         }
 
         # --- action space ---
+        # Hand slots: the position actuators' ctrlrange. Arm slots: the joint range
+        # (the arm actuators themselves are torque motors).
         self._ctrl_low = self.model.actuator_ctrlrange[:, 0].copy()
         self._ctrl_high = self.model.actuator_ctrlrange[:, 1].copy()
+        for ids in self._arm_slots.values():
+            jnt = self.model.actuator_trnid[ids, 0]
+            self._ctrl_low[ids] = self.model.jnt_range[jnt, 0]
+            self._ctrl_high[ids] = self.model.jnt_range[jnt, 1]
         nu = self.model.nu
         if normalized_actions:
             self.action_space = Box(low=-1.0, high=1.0, shape=(nu,), dtype=np.float32)
@@ -179,6 +198,7 @@ class SimGantryUR7eEnv(gym.Env):
         mujoco.mj_resetData(self.model, self.data)
         set_initial_pose(self.model, self.data)   # qpos + ctrl to the hard-coded pose
         mujoco.mj_forward(self.model, self.data)
+        self.arms.reset(self.data)                # arm targets = the home pose
         self._step_count = 0
         self._sync_viewer()
         return self._get_obs(), {}
@@ -187,10 +207,12 @@ class SimGantryUR7eEnv(gym.Env):
         action = np.asarray(action, dtype=np.float64).reshape(self.model.nu)
         ctrl = self._denormalize_action(action) if self.normalized_actions else \
             np.clip(action, self._ctrl_low, self._ctrl_high)
-        self.data.ctrl[:] = ctrl
+        self.data.ctrl[~self._is_arm] = ctrl[~self._is_arm]   # hand position targets
+        for side, ids in self._arm_slots.items():
+            self.arms.set_target(side, ctrl[ids])
 
         for _ in range(self.n_substeps):
-            mujoco.mj_step(self.model, self.data)
+            self.arms.step(self.model, self.data)
 
         self._step_count += 1
         self._sync_viewer()

@@ -17,6 +17,10 @@ from follower_loop import PerfCounterClock
 CONFIG_PATH = Path(__file__).resolve().parent / "robot_config.yaml"
 
 
+class StaleState(RuntimeError):
+    """The robot's state stream stopped updating."""
+
+
 def load_config(path: Path | str = CONFIG_PATH) -> dict:
     import yaml
     with open(path) as f:
@@ -96,11 +100,23 @@ class RealArm(PerfCounterClock):
         self.friction_comp = friction_comp
         print(f"[robot] RTDE connected ({self.rtde_c.isConnected()}).")
 
+    # If the robot's state stops updating (link drop), the PD would keep integrating
+    # against a frozen q and wind its torque up to the clip; if the link came back,
+    # the arm would get that torque. Abort as soon as the state is stale.
+    MAX_STALE_S = 0.02     # 10 robot cycles without a new controller timestamp
+
     def read(self):
         t0 = time.perf_counter()
         q = np.array(self.rtde_r.getActualQ(), dtype=np.float64)[:6]
         dq = np.array(self.rtde_r.getActualQd(), dtype=np.float64)[:6]
-        self.read_s = time.perf_counter() - t0
+        stamp = float(self.rtde_r.getTimestamp())
+        now = time.perf_counter()
+        self.read_s = now - t0
+        if stamp != getattr(self, "_last_stamp", None):
+            self._last_stamp, self._last_stamp_wall = stamp, now
+        elif now - self._last_stamp_wall > self.MAX_STALE_S:
+            raise StaleState(f"robot state has not updated for {(now - self._last_stamp_wall) * 1e3:.0f} ms "
+                             f"(controller timestamp stuck at {stamp:.3f} s): RTDE link lost?")
         return q, dq
 
     def send(self, tau, friction_comp):
